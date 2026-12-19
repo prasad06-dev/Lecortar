@@ -1,0 +1,1 @@
+"""Lecortar API application."""
