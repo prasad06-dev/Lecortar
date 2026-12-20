@@ -30,7 +30,9 @@ On Windows PowerShell systems where script execution policy blocks `npm.ps1`, us
 ## Checks
 
 - Backend tests: `cd backend && python -m pytest`
+- PostgreSQL integration tests: see `docs/DATABASE_TESTING.md`; they require a dedicated local `lecortar_test` database URL
 - Backend lint: `cd backend && python -m ruff check .`
+- Frontend tests: `cd frontend && npm test`
 - Frontend lint: `cd frontend && npm run lint`
 - Frontend type check: `cd frontend && npm run typecheck`
 - Frontend production build: `cd frontend && npm run build`

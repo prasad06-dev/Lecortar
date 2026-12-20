@@ -37,14 +37,14 @@ One deployable Python API and one frontend form a modular monolith. Business rul
 
 ## Data and privacy
 
-Use SQLAlchemy 2 with Alembic against the single Supabase PostgreSQL database. Keep private contacts/leads in tables and APIs separate from public report snapshots. Public report URLs use cryptographically random tokens stored by hash where practical. Return only an explicit public report schema. Secrets are environment-provided and never serialized into frontend bundles.
+Use SQLAlchemy 2 with Alembic against the single Supabase PostgreSQL database. Workload and estimate routes currently have no authentication dependency or owner column; records are not isolated between users. Before multi-user access, add authenticated owner identity, persist owner IDs, and scope every workload and estimate query to that identity. Keep private contacts/leads in tables and APIs separate from public report snapshots. Public report URLs use cryptographically random tokens stored by hash where practical. Return only an explicit public report schema. Secrets are environment-provided and never serialized into frontend bundles.
 
 ## Pricing and recommendations
 
-Each price record identifies provider/model, currency/unit, input/output and applicable cache/batch rates, source URL, effective date, and catalog version. Missing rates produce an unknown estimate. First filter recommendations by task/capability requirements; then rank and explain eligible options with price, latency, reliability, and quality evidence kept distinct. Unsupported evidence is marked unavailable.
+Each price record identifies provider/model, currency/unit, input/output and applicable cache/batch rates, source URL, effective date, and catalog version. Estimates select the effective record for their calculation date and retain its full values and provenance; catalog changes affect new estimates only. Provider strategies explicitly encode cache, batch, peak/off-peak, and cache-storage behavior. Missing rates produce an unknown estimate. First filter recommendations by task/capability requirements; then rank and explain eligible options with price, latency, reliability, and quality evidence kept distinct. Unsupported evidence is marked unavailable.
 
 Optimization scenarios recalculate combined costs from traffic assignment and billing rules. They do not add independent savings percentages, which would double-count. Cache writes/reads, eligible batch traffic, and each routed model's traffic are priced under that provider's own rules.
 
 ## Integration boundaries
 
-The current foundation exposes health only. Later API routes follow `docs/API_CONTRACT.md`. OpenAPI is exported from FastAPI and used to generate TypeScript types. Resend and LLM intake use provider-independent service interfaces. No live LLM execution is part of the MVP.
+Day 2 exposes health, the versioned catalog, workload CRUD, and estimate create/retrieve routes under `docs/API_CONTRACT.md`. Each estimate stores immutable workload, pricing, catalog-version, and result snapshots. Workload deletion detaches linked estimates; it does not erase their snapshots. OpenAPI is exported from FastAPI and used to generate TypeScript types. Resend and LLM intake use provider-independent service interfaces. No live LLM execution is part of the MVP.

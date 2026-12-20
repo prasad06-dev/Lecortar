@@ -21,10 +21,239 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalog */
+        get: operations["catalog_api_v1_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Workloads */
+        get: operations["list_workloads_api_v1_workloads_get"];
+        put?: never;
+        /** Create Workload */
+        post: operations["create_workload_api_v1_workloads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workloads/{workload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workload */
+        get: operations["get_workload_api_v1_workloads__workload_id__get"];
+        /** Update Workload */
+        put: operations["update_workload_api_v1_workloads__workload_id__put"];
+        post?: never;
+        /** Delete Workload */
+        delete: operations["delete_workload_api_v1_workloads__workload_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Estimates */
+        get: operations["list_estimates_api_v1_estimates_get"];
+        put?: never;
+        /** Create Estimate */
+        post: operations["create_estimate_api_v1_estimates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workloads/{workload_id}/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Estimate Workload */
+        post: operations["estimate_workload_api_v1_workloads__workload_id__estimates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estimates/{estimate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Estimate */
+        get: operations["get_estimate_api_v1_estimates__estimate_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CatalogModel */
+        CatalogModel: {
+            /** Provider Id */
+            provider_id: string;
+            /** Provider Name */
+            provider_name: string;
+            /** Model Id */
+            model_id: string;
+            /** Display Name */
+            display_name: string;
+            /** Context Limit */
+            context_limit: number;
+            /** Pricing */
+            pricing: components["schemas"]["CatalogPrice"][];
+        };
+        /** CatalogPrice */
+        CatalogPrice: {
+            /** Version */
+            version: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Currency */
+            currency: string;
+            /** Source */
+            source: string;
+            /** Unit */
+            unit: string;
+            /** Input */
+            input?: string | null;
+            /** Output */
+            output?: string | null;
+            /** Cached Input */
+            cached_input?: string | null;
+            /** Cache Write 5M */
+            cache_write_5m?: string | null;
+            /** Cache Write 1H */
+            cache_write_1h?: string | null;
+            /** Cache Write 30M */
+            cache_write_30m?: string | null;
+            /** Cache Write 12H */
+            cache_write_12h?: string | null;
+            /** Batch Input */
+            batch_input?: string | null;
+            /** Batch Output */
+            batch_output?: string | null;
+            /** Batch Cached Input */
+            batch_cached_input?: string | null;
+            /** Batch Cache Write 5M */
+            batch_cache_write_5m?: string | null;
+            /** Batch Cache Write 1H */
+            batch_cache_write_1h?: string | null;
+            /** Batch Cache Write 30M */
+            batch_cache_write_30m?: string | null;
+            /** Batch Cache Write 12H */
+            batch_cache_write_12h?: string | null;
+            /** Batch Multiplier */
+            batch_multiplier?: string | null;
+            /** Cache Storage Per Million Token Hour */
+            cache_storage_per_million_token_hour?: string | null;
+            /** Peak Input */
+            peak_input?: string | null;
+            /** Peak Cached Input */
+            peak_cached_input?: string | null;
+            /** Peak Output */
+            peak_output?: string | null;
+            /** Offpeak Input */
+            offpeak_input?: string | null;
+            /** Offpeak Cached Input */
+            offpeak_cached_input?: string | null;
+            /** Offpeak Output */
+            offpeak_output?: string | null;
+        };
+        /** CatalogRead */
+        CatalogRead: {
+            /** Catalog Version */
+            catalog_version: string;
+            /** Models */
+            models: components["schemas"]["CatalogModel"][];
+        };
+        /** EstimateRead */
+        EstimateRead: {
+            /** Id */
+            id: number;
+            /** Workload Id */
+            workload_id: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Pricing Version */
+            pricing_version: string;
+            /**
+             * Pricing Effective Date
+             * Format: date
+             */
+            pricing_effective_date: string;
+            /** Currency */
+            currency: string;
+            /** Monthly Total Usd */
+            monthly_total_usd: string;
+            /** Annual Total Usd */
+            annual_total_usd: string;
+            /** Breakdown */
+            breakdown: components["schemas"]["PriceLine"][];
+            /** Assumptions */
+            assumptions: string[];
+            /** Workload Snapshot */
+            workload_snapshot: {
+                [key: string]: unknown;
+            };
+            pricing_snapshot: components["schemas"]["PricingSnapshot"];
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -39,6 +268,142 @@ export interface components {
              * @enum {string}
              */
             database: "configured" | "not_configured";
+        };
+        /** PriceLine */
+        PriceLine: {
+            /** Component */
+            component: string;
+            /** Monthly Cost Usd */
+            monthly_cost_usd: string;
+            /** Unit */
+            unit: string;
+            /** Rate Per Million Usd */
+            rate_per_million_usd: string;
+        };
+        /** PricingSnapshot */
+        PricingSnapshot: {
+            /** Version */
+            version: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Currency */
+            currency: string;
+            /** Source */
+            source: string;
+            /** Unit */
+            unit: string;
+            /** Provider Id */
+            provider_id: string;
+            /** Model Id */
+            model_id: string;
+            /** Display Name */
+            display_name: string;
+            /** Catalog Version */
+            catalog_version: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** WorkloadCreate */
+        WorkloadCreate: {
+            /** Name */
+            name: string;
+            /** Provider Id */
+            provider_id: string;
+            /** Model Id */
+            model_id: string;
+            /** Monthly Requests */
+            monthly_requests: number;
+            /** Avg Input Tokens */
+            avg_input_tokens: number;
+            /** Avg Output Tokens */
+            avg_output_tokens: number;
+            /**
+             * Cached Input Tokens Per Request
+             * @default 0
+             */
+            cached_input_tokens_per_request: number;
+            /**
+             * Cache Write Tokens Per Request
+             * @default 0
+             */
+            cache_write_tokens_per_request: number;
+            /** Cache Write Ttl */
+            cache_write_ttl?: string | null;
+            /**
+             * Batch Request Percentage
+             * @default 0
+             */
+            batch_request_percentage: number | string;
+            /** Peak Request Percentage */
+            peak_request_percentage?: number | string | null;
+            /** Average Cache Storage Hours */
+            average_cache_storage_hours?: number | string | null;
+        };
+        /** WorkloadRead */
+        WorkloadRead: {
+            /** Name */
+            name: string;
+            /** Provider Id */
+            provider_id: string;
+            /** Model Id */
+            model_id: string;
+            /** Monthly Requests */
+            monthly_requests: number;
+            /** Avg Input Tokens */
+            avg_input_tokens: number;
+            /** Avg Output Tokens */
+            avg_output_tokens: number;
+            /**
+             * Cached Input Tokens Per Request
+             * @default 0
+             */
+            cached_input_tokens_per_request: number;
+            /**
+             * Cache Write Tokens Per Request
+             * @default 0
+             */
+            cache_write_tokens_per_request: number;
+            /** Cache Write Ttl */
+            cache_write_ttl?: string | null;
+            /**
+             * Batch Request Percentage
+             * @default 0
+             */
+            batch_request_percentage: string;
+            /** Peak Request Percentage */
+            peak_request_percentage?: string | null;
+            /** Average Cache Storage Hours */
+            average_cache_storage_hours?: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
     };
     responses: never;
@@ -65,6 +430,301 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    catalog_api_v1_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogRead"];
+                };
+            };
+        };
+    };
+    list_workloads_api_v1_workloads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkloadRead"][];
+                };
+            };
+        };
+    };
+    create_workload_api_v1_workloads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkloadCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkloadRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workload_api_v1_workloads__workload_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workload_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkloadRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_workload_api_v1_workloads__workload_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workload_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkloadCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkloadRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_workload_api_v1_workloads__workload_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workload_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_estimates_api_v1_estimates_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                workload_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_estimate_api_v1_estimates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkloadCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    estimate_workload_api_v1_workloads__workload_id__estimates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workload_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_estimate_api_v1_estimates__estimate_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                estimate_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -1,0 +1,155 @@
+{
+  "catalog_version": "lecortar-2026-12-20.1",
+  "captured_at": "2026-12-20",
+  "models": [
+    {
+      "provider_id": "openai",
+      "provider_name": "OpenAI",
+      "model_id": "gpt-6-luna",
+      "display_name": "GPT-6 Luna",
+      "context_limit": 1000000,
+      "pricing": [
+        {
+          "version": "openai-gpt-6-luna-2026-12",
+          "effective_from": "2026-12-20",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "unit": "USD per 1M tokens",
+          "input": 0.1,
+          "output": 0.5,
+          "cached_input": 0.01,
+          "batch_input": 0.05,
+          "batch_output": 0.25,
+          "batch_cached_input": 0.005,
+          "cache_write_30m": 0.125,
+          "cache_write_12h": 0.25,
+          "batch_cache_write_30m": 0.0625,
+          "batch_cache_write_12h": 0.125
+        }
+      ]
+    },
+    {
+      "provider_id": "anthropic",
+      "provider_name": "Anthropic",
+      "model_id": "claude-haiku-5-5",
+      "display_name": "Claude Haiku 5.5",
+      "context_limit": 1000000,
+      "pricing": [
+        {
+          "version": "anthropic-haiku-5-5-2026-12",
+          "effective_from": "2026-12-20",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "unit": "USD per 1M tokens",
+          "input": 0.1,
+          "output": 0.5,
+          "cached_input": 0.01,
+          "cache_write_5m": 0.125,
+          "cache_write_1h": 0.2,
+          "batch_multiplier": 0.5
+        }
+      ]
+    },
+    {
+      "provider_id": "google",
+      "provider_name": "Google",
+      "model_id": "gemini-3.8-flash",
+      "display_name": "Gemini 3.8 Flash",
+      "context_limit": 1000000,
+      "pricing": [
+        {
+          "version": "google-gemini-3.8-flash-2026",
+          "effective_from": "2026-12-20",
+          "effective_to": "2026-12-31",
+          "currency": "USD",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "unit": "USD per 1M tokens; cache storage per 1M token-hours",
+          "input": 0.75,
+          "output": 3.75,
+          "cached_input": 0.075,
+          "cache_storage_per_million_token_hour": 0.5,
+          "batch_multiplier": 0.5
+        },
+        {
+          "version": "google-gemini-3.8-flash-2027",
+          "effective_from": "2027-01-01",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "unit": "USD per 1M tokens; cache storage per 1M token-hours",
+          "input": 1.5,
+          "output": 7.5,
+          "cached_input": 0.15,
+          "cache_storage_per_million_token_hour": 1.0,
+          "batch_multiplier": 0.5
+        }
+      ]
+    },
+    {
+      "provider_id": "mistral",
+      "provider_name": "Mistral",
+      "model_id": "mistral-5-flash",
+      "display_name": "Mistral 5 Flash",
+      "context_limit": 1000000,
+      "pricing": [
+        {
+          "version": "mistral-5-flash-2026-12",
+          "effective_from": "2026-12-20",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://docs.mistral.ai/inference/pricing?currency=usd",
+          "unit": "USD per 1M tokens",
+          "input": 0.21,
+          "output": 0.6,
+          "cached_input": 0.025,
+          "batch_multiplier": 0.5
+        }
+      ]
+    },
+    {
+      "provider_id": "deepseek",
+      "provider_name": "DeepSeek",
+      "model_id": "deepseek-flash",
+      "display_name": "DeepSeek V4.1 Flash",
+      "context_limit": 1000000,
+      "pricing": [
+        {
+          "version": "deepseek-v4.1-flash-2026-12",
+          "effective_from": "2026-12-20",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+          "unit": "USD per 1M tokens",
+          "peak_input": 0.3,
+          "peak_cached_input": 0.006,
+          "peak_output": 1.2,
+          "offpeak_input": 0.15,
+          "offpeak_cached_input": 0.003,
+          "offpeak_output": 0.6
+        }
+      ]
+    },
+    {
+      "provider_id": "fireworks",
+      "provider_name": "Fireworks AI",
+      "model_id": "accounts/fireworks/models/gpt-oss-120b",
+      "display_name": "OpenAI gpt-oss-120b (hosted by Fireworks)",
+      "context_limit": 131072,
+      "pricing": [
+        {
+          "version": "fireworks-gpt-oss-120b-2026-12",
+          "effective_from": "2026-12-20",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://fireworks.ai/pricing",
+          "unit": "USD per 1M tokens",
+          "input": 0.15,
+          "output": 0.6,
+          "cached_input": 0.015
+        }
+      ]
+    }
+  ]
+}
