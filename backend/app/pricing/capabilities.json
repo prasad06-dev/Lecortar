@@ -1,0 +1,11 @@
+{
+  "evidence_version": "lecortar-capabilities-2026-12-21.1",
+  "models": [
+    {"provider_id": "openai", "model_id": "gpt-6-luna", "capabilities": [{"capability": "task suitability and quality", "status": "unknown", "source_url": null, "verified_on": null, "note": "No verified model-specific task evidence has been recorded."}]},
+    {"provider_id": "anthropic", "model_id": "claude-haiku-5-5", "capabilities": [{"capability": "task suitability and quality", "status": "unknown", "source_url": null, "verified_on": null, "note": "No verified model-specific task evidence has been recorded."}]},
+    {"provider_id": "google", "model_id": "gemini-3.8-flash", "capabilities": [{"capability": "task suitability and quality", "status": "unknown", "source_url": null, "verified_on": null, "note": "No verified model-specific task evidence has been recorded."}]},
+    {"provider_id": "mistral", "model_id": "mistral-5-flash", "capabilities": [{"capability": "task suitability and quality", "status": "unknown", "source_url": null, "verified_on": null, "note": "No verified model-specific task evidence has been recorded."}]},
+    {"provider_id": "deepseek", "model_id": "deepseek-flash", "capabilities": [{"capability": "task suitability and quality", "status": "unknown", "source_url": null, "verified_on": null, "note": "No verified model-specific task evidence has been recorded."}]},
+    {"provider_id": "fireworks", "model_id": "accounts/fireworks/models/gpt-oss-120b", "capabilities": [{"capability": "task suitability and quality", "status": "unknown", "source_url": null, "verified_on": null, "note": "No verified model-specific task evidence has been recorded."}]}
+  ]
+}

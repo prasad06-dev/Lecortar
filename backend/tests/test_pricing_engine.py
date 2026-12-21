@@ -42,11 +42,86 @@ def test_each_provider_prices_and_versions(provider, model, expected_monthly):
     assert result["pricing_version"] == p["version"]
 
 
-def test_openai_batch_splits_usage_without_double_counting():
-    w = workload("openai", "gpt-6-luna", batch_request_percentage=Decimal("50"))
+@pytest.mark.parametrize(
+    "batch_percentage,expected_monthly,expected_annual",
+    [("0", "0.35", "4.20"), ("50", "0.26", "3.12"), ("100", "0.18", "2.16")],
+)
+def test_openai_batch_splits_usage_without_double_counting(
+    batch_percentage, expected_monthly, expected_annual
+):
+    w = workload("openai", "gpt-6-luna", batch_request_percentage=Decimal(batch_percentage))
     m, p = get_model(w.provider_id, w.model_id)
     result = calculate(m, p, w)
-    assert result["monthly_total_usd"] == Decimal("0.26")
+    assert result["monthly_total_usd"] == Decimal(expected_monthly)
+    assert result["annual_total_usd"] == Decimal(expected_annual)
+    if batch_percentage == "50":
+        assert {line["component"]: line["monthly_cost_usd"] for line in result["breakdown"]} == {
+            "Input": Decimal("0.0500"),
+            "Batch input": Decimal("0.0250"),
+            "Output": Decimal("0.1250"),
+            "Batch output": Decimal("0.0625"),
+        }
+
+
+@pytest.mark.parametrize(
+    "provider,model,expected_monthly,expected_annual,expected_components",
+    [
+        (
+            "google",
+            "gemini-3.8-flash",
+            "1.97",
+            "23.64",
+            {
+                "Input standard": "0.3750",
+                "Input batch": "0.1875",
+                "Output standard": "0.9375",
+                "Output batch": "0.4688",
+            },
+        ),
+        (
+            "mistral",
+            "mistral-5-flash",
+            "0.38",
+            "4.56",
+            {
+                "Input standard": "0.1050",
+                "Input batch": "0.0525",
+                "Output standard": "0.1500",
+                "Output batch": "0.0750",
+            },
+        ),
+    ],
+)
+def test_google_and_mistral_batch_pricing(
+    provider, model, expected_monthly, expected_annual, expected_components
+):
+    w = workload(provider, model, batch_request_percentage=Decimal("50"))
+    m, p = get_model(provider, model)
+    result = calculate(m, p, w)
+    components = {line["component"]: line["monthly_cost_usd"] for line in result["breakdown"]}
+    assert components == {name: Decimal(value) for name, value in expected_components.items()}
+    assert result["monthly_total_usd"] == Decimal(expected_monthly)
+    assert result["annual_total_usd"] == Decimal(expected_annual)
+
+
+@pytest.mark.parametrize(
+    "provider,model,expected_monthly,expected_annual",
+    [
+        ("google", "gemini-3.8-flash", "1.31", "15.72"),
+        ("mistral", "mistral-5-flash", "0.26", "3.12"),
+    ],
+)
+def test_google_and_mistral_fully_batched_usage(provider, model, expected_monthly, expected_annual):
+    w = workload(provider, model, batch_request_percentage=Decimal("100"))
+    m, p = get_model(provider, model)
+    result = calculate(m, p, w)
+    assert result["monthly_total_usd"] == Decimal(expected_monthly)
+    assert result["annual_total_usd"] == Decimal(expected_annual)
+    assert all(
+        line["monthly_cost_usd"] == 0
+        for line in result["breakdown"]
+        if "standard" in line["component"]
+    )
 
 
 def test_google_future_price_is_effective_dated():
@@ -59,6 +134,19 @@ def test_deepseek_requires_peak_assumption():
     w = workload("deepseek", "deepseek-flash")
     m, p = get_model(w.provider_id, w.model_id)
     with pytest.raises(ValueError, match="peak_request_percentage"):
+        calculate(m, p, w)
+
+
+@pytest.mark.parametrize("batch_percentage", ["0.01", "50", "100"])
+def test_deepseek_rejects_unsupported_batch_requests(batch_percentage):
+    w = workload(
+        "deepseek",
+        "deepseek-flash",
+        batch_request_percentage=Decimal(batch_percentage),
+        peak_request_percentage=Decimal("25"),
+    )
+    m, p = get_model(w.provider_id, w.model_id)
+    with pytest.raises(ValueError, match="DeepSeek batch pricing is unavailable"):
         calculate(m, p, w)
 
 
@@ -77,7 +165,17 @@ def test_anthropic_batch_discount_applies_to_cache_writes():
     )
     m, p = get_model(w.provider_id, w.model_id)
     result = calculate(m, p, w)
-    assert any(line["component"] == "Cache write batch" for line in result["breakdown"])
+    components = {line["component"]: line["monthly_cost_usd"] for line in result["breakdown"]}
+    assert components == {
+        "Input standard": Decimal("0.0855"),
+        "Input batch": Decimal("0.0048"),
+        "Output standard": Decimal("0.2250"),
+        "Output batch": Decimal("0.0125"),
+        "Cache write standard": Decimal("0.0056"),
+        "Cache write batch": Decimal("0.0003"),
+    }
+    assert result["monthly_total_usd"] == Decimal("0.33")
+    assert result["annual_total_usd"] == Decimal("3.96")
 
 
 def test_openai_and_anthropic_use_provider_specific_cache_ttls():

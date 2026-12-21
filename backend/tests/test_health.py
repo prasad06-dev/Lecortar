@@ -2,8 +2,18 @@ import asyncio
 
 from httpx import ASGITransport, AsyncClient
 
-from app.core.config import get_settings
+import pytest
+
+from app.core.config import Settings, get_settings
 from app.main import app
+
+
+@pytest.fixture
+def settings_without_dotenv(monkeypatch):
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 def _get(path: str):
@@ -31,7 +41,9 @@ def test_health_reports_database_configuration(monkeypatch) -> None:
     get_settings.cache_clear()
 
 
-def test_health_does_not_claim_database_is_configured(monkeypatch) -> None:
+def test_health_does_not_claim_database_is_configured(
+    monkeypatch, settings_without_dotenv
+) -> None:
     monkeypatch.delenv("DATABASE_URL", raising=False)
     get_settings.cache_clear()
     response = _get("/api/v1/health")

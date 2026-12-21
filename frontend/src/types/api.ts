@@ -127,10 +127,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/intake/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse Intake */
+        post: operations["parse_intake_api_v1_intake_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Recommendations */
+        post: operations["create_recommendations_api_v1_recommendations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/optimizations/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simulate Optimization */
+        post: operations["simulate_optimization_api_v1_optimizations_simulate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BatchScenario */
+        BatchScenario: {
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Batch Request Percentage
+             * @default 0
+             */
+            batch_request_percentage: number | string;
+        };
+        /** CacheScenario */
+        CacheScenario: {
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Eligible Input Percentage
+             * @default 100
+             */
+            eligible_input_percentage: number | string;
+            /**
+             * Cache Hit Rate
+             * @default 0
+             */
+            cache_hit_rate: number | string;
+            /** Cache Write Ttl */
+            cache_write_ttl?: string | null;
+            /** Average Cache Storage Hours */
+            average_cache_storage_hours?: number | string | null;
+        };
         /** CatalogModel */
         CatalogModel: {
             /** Provider Id */
@@ -215,6 +301,15 @@ export interface components {
             /** Models */
             models: components["schemas"]["CatalogModel"][];
         };
+        /** CostSummary */
+        CostSummary: {
+            /** Monthly Total Usd */
+            monthly_total_usd: string;
+            /** Annual Total Usd */
+            annual_total_usd: string;
+            /** Pricing Versions */
+            pricing_versions: string[];
+        };
         /** EstimateRead */
         EstimateRead: {
             /** Id */
@@ -269,6 +364,170 @@ export interface components {
              */
             database: "configured" | "not_configured";
         };
+        /** IntakeDraft */
+        "IntakeDraft-Input": {
+            /** Name */
+            name?: string | null;
+            /** Provider Id */
+            provider_id?: string | null;
+            /** Model Id */
+            model_id?: string | null;
+            /** Application Purpose */
+            application_purpose?: string | null;
+            /** Workload Type */
+            workload_type?: string | null;
+            /** Monthly Requests */
+            monthly_requests?: number | null;
+            /** Avg Input Tokens */
+            avg_input_tokens?: number | null;
+            /** Avg Output Tokens */
+            avg_output_tokens?: number | null;
+            /** Cached Input Tokens Per Request */
+            cached_input_tokens_per_request?: number | null;
+            /** Cache Write Tokens Per Request */
+            cache_write_tokens_per_request?: number | null;
+            /** Cache Write Ttl */
+            cache_write_ttl?: string | null;
+            /** Batch Request Percentage */
+            batch_request_percentage?: number | string | null;
+            /** Peak Request Percentage */
+            peak_request_percentage?: number | string | null;
+            /** Average Cache Storage Hours */
+            average_cache_storage_hours?: number | string | null;
+        };
+        /** IntakeDraft */
+        "IntakeDraft-Output": {
+            /** Name */
+            name?: string | null;
+            /** Provider Id */
+            provider_id?: string | null;
+            /** Model Id */
+            model_id?: string | null;
+            /** Application Purpose */
+            application_purpose?: string | null;
+            /** Workload Type */
+            workload_type?: string | null;
+            /** Monthly Requests */
+            monthly_requests?: number | null;
+            /** Avg Input Tokens */
+            avg_input_tokens?: number | null;
+            /** Avg Output Tokens */
+            avg_output_tokens?: number | null;
+            /** Cached Input Tokens Per Request */
+            cached_input_tokens_per_request?: number | null;
+            /** Cache Write Tokens Per Request */
+            cache_write_tokens_per_request?: number | null;
+            /** Cache Write Ttl */
+            cache_write_ttl?: string | null;
+            /** Batch Request Percentage */
+            batch_request_percentage?: string | null;
+            /** Peak Request Percentage */
+            peak_request_percentage?: string | null;
+            /** Average Cache Storage Hours */
+            average_cache_storage_hours?: string | null;
+        };
+        /** IntakeParseRequest */
+        IntakeParseRequest: {
+            /** Description */
+            description: string;
+        };
+        /** IntakeParseResponse */
+        IntakeParseResponse: {
+            workload: components["schemas"]["IntakeDraft-Output"];
+            /** Missing Fields */
+            missing_fields: string[];
+            /** Clarification Questions */
+            clarification_questions: string[];
+            /** Validation Issues */
+            validation_issues: string[];
+            /**
+             * Extraction Method
+             * @enum {string}
+             */
+            extraction_method: "openrouter" | "deterministic";
+            /** Notice */
+            notice: string;
+        };
+        /** ModelRecommendation */
+        ModelRecommendation: {
+            /** Provider Id */
+            provider_id: string;
+            /** Model Id */
+            model_id: string;
+            /** Display Name */
+            display_name: string;
+            /** Pricing Version */
+            pricing_version: string;
+            /** Monthly Total Usd */
+            monthly_total_usd: string;
+            /** Annual Total Usd */
+            annual_total_usd: string;
+            /** Explanation */
+            explanation: string;
+            /**
+             * Reasoning
+             * @default
+             */
+            reasoning: string;
+            /** Compatible Pricing Features */
+            compatible_pricing_features: string[];
+            /** Capability Matches */
+            capability_matches?: string[];
+            /** Trade Offs */
+            trade_offs?: string[];
+            /**
+             * Ranking
+             * @default 0
+             */
+            ranking: number;
+            /** Limitations */
+            limitations: string[];
+        };
+        /** OptimizationRequest */
+        OptimizationRequest: {
+            workload: components["schemas"]["WorkloadCreate"];
+            caching?: components["schemas"]["CacheScenario"];
+            batch?: components["schemas"]["BatchScenario"];
+            /** Routes */
+            routes?: components["schemas"]["RouteAllocation"][];
+        };
+        /** OptimizationResponse */
+        OptimizationResponse: {
+            /** Baseline Provider Id */
+            baseline_provider_id: string;
+            /** Baseline Model Id */
+            baseline_model_id: string;
+            baseline: components["schemas"]["CostSummary"];
+            prompt_caching: components["schemas"]["OptimizationVariant"];
+            batch_processing: components["schemas"]["OptimizationVariant"];
+            model_routing: components["schemas"]["OptimizationVariant"];
+            combined: components["schemas"]["OptimizationVariant"];
+            /** Capability Evidence */
+            capability_evidence: string;
+        };
+        /** OptimizationVariant */
+        OptimizationVariant: {
+            /** Available */
+            available: boolean;
+            /** Monthly Total Usd */
+            monthly_total_usd?: string | null;
+            /** Annual Total Usd */
+            annual_total_usd?: string | null;
+            /** Monthly Savings Usd */
+            monthly_savings_usd?: string | null;
+            /** Annual Savings Usd */
+            annual_savings_usd?: string | null;
+            /** Savings Percentage */
+            savings_percentage?: string | null;
+            /** Pricing Versions */
+            pricing_versions?: string[];
+            /** Assumptions */
+            assumptions?: string[];
+            /** Limitations */
+            limitations?: string[];
+            /** Exclusions */
+            exclusions?: string[];
+        };
         /** PriceLine */
         PriceLine: {
             /** Component */
@@ -307,6 +566,43 @@ export interface components {
             catalog_version: string;
         } & {
             [key: string]: unknown;
+        };
+        /** RecommendationRequest */
+        RecommendationRequest: {
+            workload: components["schemas"]["IntakeDraft-Input"];
+        };
+        /** RecommendationResponse */
+        RecommendationResponse: {
+            /** Missing Fields */
+            missing_fields: string[];
+            /** Clarification Questions */
+            clarification_questions: string[];
+            /** Recommendations */
+            recommendations: components["schemas"]["ModelRecommendation"][];
+            /** Excluded Models */
+            excluded_models: string[];
+            /** Capability Evidence */
+            capability_evidence: string;
+            /**
+             * Reasoning Mode
+             * @default deterministic_fallback
+             * @enum {string}
+             */
+            reasoning_mode: "openrouter" | "deterministic_fallback";
+            /**
+             * Reasoning Notice
+             * @default
+             */
+            reasoning_notice: string;
+        };
+        /** RouteAllocation */
+        RouteAllocation: {
+            /** Provider Id */
+            provider_id: string;
+            /** Model Id */
+            model_id: string;
+            /** Traffic Percentage */
+            traffic_percentage: number | string;
         };
         /** ValidationError */
         ValidationError: {
@@ -716,6 +1012,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EstimateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_intake_api_v1_intake_parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntakeParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeParseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_recommendations_api_v1_recommendations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecommendationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simulate_optimization_api_v1_optimizations_simulate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptimizationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptimizationResponse"];
                 };
             };
             /** @description Validation Error */

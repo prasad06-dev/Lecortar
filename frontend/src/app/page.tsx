@@ -37,7 +37,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="grid gap-4"><ConnectionStatus /><Link href="/workloads" className="w-fit rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Manage workloads</Link></div>
+        <div className="grid gap-4"><ConnectionStatus /><Link href="/workloads" className="w-fit rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Manage workloads</Link><Link href="/intake" className="w-fit rounded-lg border px-4 py-2 text-sm font-medium">Describe a workload</Link></div>
       </section>
 
       <footer className="border-t border-border pt-5 text-xs text-muted-foreground">

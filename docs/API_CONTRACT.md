@@ -29,13 +29,18 @@ Returns service liveness and a non-secret database configuration status.
 | GET | `/api/v1/estimates` | List recent estimate snapshots, optionally filtered by workload |
 | POST | `/api/v1/workloads/{id}/estimates` | Calculate and persist an estimate for a saved workload |
 | GET | `/api/v1/estimates/{id}` | Retrieve an immutable estimate snapshot |
-| POST | `/api/v1/intake/parse` | Structured extraction with explicit missing fields |
-| POST | `/api/v1/recommendations` | Capability-filtered explainable alternatives |
+| POST | `/api/v1/intake/parse` | Deterministic natural-language extraction with explicit missing fields and clarification questions |
+| POST | `/api/v1/recommendations` | Pricing-compatible model alternatives and cost estimates from the shared pricing engine |
+| POST | `/api/v1/optimizations/simulate` | Request-time caching, batch, routing, and combined cost simulation |
 | POST | `/api/v1/reports` | Persist a report and issue a public token |
 | GET | `/api/v1/public/reports/{token}` | Read-only public report projection |
 | POST | `/api/v1/leads` | Persist private contact details and associate a report |
 
-The Day 2 routes above are implemented. They are currently unauthenticated and must be treated as single-user/local development functionality; the API does not enforce user ownership or tenant isolation. Intake, recommendations, reports, and leads remain planned functionality.
+Health, catalog, workload CRUD, estimate, intake, and recommendation routes are implemented. They are currently unauthenticated and must be treated as single-user/local development functionality; the API does not enforce user ownership or tenant isolation. Reports and leads remain planned functionality.
+
+Intake extraction uses strict OpenRouter structured extraction when configured and available. Each populated field must include exact source text evidence. Invalid output and provider failures use the deterministic quantity parser. Unrecognized values remain null and are returned as missing fields with clarification questions. Clients must let users review and correct the draft before requesting recommendations. Recommendation input is validated with the same constraints as workload input before the provider pricing engine estimates it. Unsupported combinations are excluded with their validation reason. OpenRouter ranks only backend-generated candidate IDs. `reasoning_mode` indicates `openrouter` or `deterministic_fallback`. Capability records are in `backend/app/pricing/capabilities.json`. Current records are unknown and do not filter candidates.
+
+Optimization simulations accept one baseline workload, cache and batch assumptions, and zero or more route allocations. Allocations cannot exceed 100 percent. Unallocated traffic remains on the baseline. The backend uses provider pricing strategies and reports unavailable scenarios when the requested combination is unsupported. Monthly totals are rounded to cents after combining unrounded routed portions. Annual totals equal the displayed monthly total multiplied by 12. Simulations are not persisted and do not route live provider traffic. Unknown task capability means model quality equivalence is not established.
 
 ## Contract rules
 

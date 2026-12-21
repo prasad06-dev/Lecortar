@@ -1,3 +1,4 @@
+from contextvars import ContextVar
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
@@ -5,10 +6,14 @@ from app.schemas.workload import WorkloadInput
 
 MILLION = Decimal(1_000_000)
 CENT = Decimal("0.0001")
+_LINE_PRECISION: ContextVar[Decimal] = ContextVar("pricing_line_precision", default=CENT)
+_TRAFFIC_SHARE: ContextVar[Decimal] = ContextVar("pricing_traffic_share", default=Decimal(1))
 
 
 def amount(tokens: Decimal | int, rate: Any) -> Decimal:
-    return (Decimal(tokens) * Decimal(str(rate)) / MILLION).quantize(CENT, rounding=ROUND_HALF_UP)
+    return (Decimal(tokens) * Decimal(str(rate)) / MILLION).quantize(
+        _LINE_PRECISION.get(), rounding=ROUND_HALF_UP
+    )
 
 
 def _line(name: str, tokens: Decimal | int, rate: Any, unit: str = "USD per 1M tokens"):
@@ -53,7 +58,7 @@ def _totals(lines: list[dict[str, Any]], w: WorkloadInput, version: str) -> dict
 
 
 def _usage(w: WorkloadInput):
-    requests = Decimal(w.monthly_requests)
+    requests = Decimal(w.monthly_requests) * _TRAFFIC_SHARE.get()
     batch = w.batch_request_percentage / 100
     cached = Decimal(w.cached_input_tokens_per_request) * requests
     writes = Decimal(w.cache_write_tokens_per_request) * requests
@@ -195,8 +200,10 @@ class MistralStrategy:
 
 class DeepSeekStrategy:
     def calculate(self, p, w):
-        plain, cached, writes, out, _ = _usage(w)
+        plain, cached, writes, out, batch = _usage(w)
         lines = []
+        if batch:
+            raise ValueError("DeepSeek batch pricing is unavailable in the catalog")
         if writes:
             raise ValueError("DeepSeek cache writes are unsupported; cache is provider-managed")
         if w.peak_request_percentage is None:
@@ -242,11 +249,24 @@ STRATEGIES = {
 
 
 def calculate(
-    model: dict[str, Any], price: dict[str, Any], workload: WorkloadInput
+    model: dict[str, Any],
+    price: dict[str, Any],
+    workload: WorkloadInput,
+    *,
+    traffic_share: Decimal = Decimal(1),
+    line_precision: Decimal = CENT,
 ) -> dict[str, Any]:
     strategy = STRATEGIES.get(workload.provider_id)
     if strategy is None:
         raise ValueError(f"No pricing strategy for provider {workload.provider_id}")
     if workload.avg_input_tokens > model["context_limit"]:
         raise ValueError("Average input tokens exceed the model context limit")
-    return strategy.calculate(price, workload)
+    if traffic_share < 0 or traffic_share > 1:
+        raise ValueError("traffic_share must be between 0 and 1")
+    share_token = _TRAFFIC_SHARE.set(traffic_share)
+    precision_token = _LINE_PRECISION.set(line_precision)
+    try:
+        return strategy.calculate(price, workload)
+    finally:
+        _TRAFFIC_SHARE.reset(share_token)
+        _LINE_PRECISION.reset(precision_token)

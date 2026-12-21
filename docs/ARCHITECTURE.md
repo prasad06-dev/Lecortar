@@ -29,6 +29,7 @@ One deployable Python API and one frontend form a modular monolith. Business rul
 - `pricing`: sourced, effective-dated catalog and provider-specific billing rules.
 - `engine`: pure cost and recommendation calculations, independently testable.
 - `services`: application coordination for intake, estimates, reports, leads, and email.
+- `llm`: optional OpenRouter client, structured response schema, prompts, and recommendation orchestration. It cannot calculate costs or create recommendation candidates.
 - `alembic`: schema evolution; do not apply ad hoc production SQL.
 
 ## Frontend responsibilities
@@ -41,10 +42,10 @@ Use SQLAlchemy 2 with Alembic against the single Supabase PostgreSQL database. W
 
 ## Pricing and recommendations
 
-Each price record identifies provider/model, currency/unit, input/output and applicable cache/batch rates, source URL, effective date, and catalog version. Estimates select the effective record for their calculation date and retain its full values and provenance; catalog changes affect new estimates only. Provider strategies explicitly encode cache, batch, peak/off-peak, and cache-storage behavior. Missing rates produce an unknown estimate. First filter recommendations by task/capability requirements; then rank and explain eligible options with price, latency, reliability, and quality evidence kept distinct. Unsupported evidence is marked unavailable.
+Each price record identifies provider/model, currency/unit, input/output and applicable cache/batch rates, source URL, effective date, and catalog version. Estimates select the effective record for their calculation date and retain its full values and provenance; catalog changes affect new estimates only. Provider strategies explicitly encode cache, batch, peak/off-peak, and cache-storage behavior. Recommendations first filter through the provider pricing engine. OpenRouter can rank only backend-generated candidate IDs. Lecortar calculates all candidate costs and generates factual trade-offs. Capability evidence is maintained in `pricing/capabilities.json`, validated with Pydantic, and remains `unknown` until model-specific official evidence is recorded. Unknown evidence does not remove a candidate.
 
 Optimization scenarios recalculate combined costs from traffic assignment and billing rules. They do not add independent savings percentages, which would double-count. Cache writes/reads, eligible batch traffic, and each routed model's traffic are priced under that provider's own rules.
 
 ## Integration boundaries
 
-Day 2 exposes health, the versioned catalog, workload CRUD, and estimate create/retrieve routes under `docs/API_CONTRACT.md`. Each estimate stores immutable workload, pricing, catalog-version, and result snapshots. Workload deletion detaches linked estimates; it does not erase their snapshots. OpenAPI is exported from FastAPI and used to generate TypeScript types. Resend and LLM intake use provider-independent service interfaces. No live LLM execution is part of the MVP.
+The versioned API exposes workload CRUD, immutable estimate snapshots, intake, recommendation, and request-time optimization simulations. Intake can use strict OpenRouter extraction when configured and falls back to deterministic parsing. Optimization scenarios are not persisted and do not execute provider requests. OpenAPI is exported from FastAPI and used to generate TypeScript types.

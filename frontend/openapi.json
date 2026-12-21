@@ -393,10 +393,228 @@
           }
         }
       }
+    },
+    "/api/v1/intake/parse": {
+      "post": {
+        "tags": [
+          "intake and recommendations"
+        ],
+        "summary": "Parse Intake",
+        "operationId": "parse_intake_api_v1_intake_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeParseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeParseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recommendations": {
+      "post": {
+        "tags": [
+          "intake and recommendations"
+        ],
+        "summary": "Create Recommendations",
+        "operationId": "create_recommendations_api_v1_recommendations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/optimizations/simulate": {
+      "post": {
+        "tags": [
+          "optimization simulation"
+        ],
+        "summary": "Simulate Optimization",
+        "operationId": "simulate_optimization_api_v1_optimizations_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "BatchScenario": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "batch_request_percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Batch Request Percentage",
+            "default": "0"
+          }
+        },
+        "type": "object",
+        "title": "BatchScenario"
+      },
+      "CacheScenario": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "eligible_input_percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Eligible Input Percentage",
+            "default": "100"
+          },
+          "cache_hit_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Cache Hit Rate",
+            "default": "0"
+          },
+          "cache_write_ttl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Ttl"
+          },
+          "average_cache_storage_hours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 744.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Cache Storage Hours"
+          }
+        },
+        "type": "object",
+        "title": "CacheScenario"
+      },
       "CatalogModel": {
         "properties": {
           "provider_id": {
@@ -770,6 +988,34 @@
         ],
         "title": "CatalogRead"
       },
+      "CostSummary": {
+        "properties": {
+          "monthly_total_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Monthly Total Usd"
+          },
+          "annual_total_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Annual Total Usd"
+          },
+          "pricing_versions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pricing Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "monthly_total_usd",
+          "annual_total_usd",
+          "pricing_versions"
+        ],
+        "title": "CostSummary"
+      },
       "EstimateRead": {
         "properties": {
           "id": {
@@ -896,6 +1142,691 @@
         ],
         "title": "HealthResponse"
       },
+      "IntakeDraft-Input": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "application_purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Purpose"
+          },
+          "workload_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workload Type"
+          },
+          "monthly_requests": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Requests"
+          },
+          "avg_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Input Tokens"
+          },
+          "avg_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Output Tokens"
+          },
+          "cached_input_tokens_per_request": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Tokens Per Request"
+          },
+          "cache_write_tokens_per_request": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Tokens Per Request"
+          },
+          "cache_write_ttl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Ttl"
+          },
+          "batch_request_percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Request Percentage"
+          },
+          "peak_request_percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Request Percentage"
+          },
+          "average_cache_storage_hours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 744.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Cache Storage Hours"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "IntakeDraft"
+      },
+      "IntakeDraft-Output": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "application_purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Purpose"
+          },
+          "workload_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workload Type"
+          },
+          "monthly_requests": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Requests"
+          },
+          "avg_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Input Tokens"
+          },
+          "avg_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Output Tokens"
+          },
+          "cached_input_tokens_per_request": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Tokens Per Request"
+          },
+          "cache_write_tokens_per_request": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Tokens Per Request"
+          },
+          "cache_write_ttl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Ttl"
+          },
+          "batch_request_percentage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Request Percentage"
+          },
+          "peak_request_percentage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Request Percentage"
+          },
+          "average_cache_storage_hours": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Cache Storage Hours"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "IntakeDraft"
+      },
+      "IntakeParseRequest": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "title": "IntakeParseRequest"
+      },
+      "IntakeParseResponse": {
+        "properties": {
+          "workload": {
+            "$ref": "#/components/schemas/IntakeDraft-Output"
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "clarification_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Clarification Questions"
+          },
+          "validation_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Validation Issues"
+          },
+          "extraction_method": {
+            "type": "string",
+            "enum": [
+              "openrouter",
+              "deterministic"
+            ],
+            "title": "Extraction Method"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workload",
+          "missing_fields",
+          "clarification_questions",
+          "validation_issues",
+          "extraction_method",
+          "notice"
+        ],
+        "title": "IntakeParseResponse"
+      },
+      "ModelRecommendation": {
+        "properties": {
+          "provider_id": {
+            "type": "string",
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "pricing_version": {
+            "type": "string",
+            "title": "Pricing Version"
+          },
+          "monthly_total_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Monthly Total Usd"
+          },
+          "annual_total_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Annual Total Usd"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "reasoning": {
+            "type": "string",
+            "title": "Reasoning",
+            "default": ""
+          },
+          "compatible_pricing_features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Compatible Pricing Features"
+          },
+          "capability_matches": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Capability Matches"
+          },
+          "trade_offs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Trade Offs"
+          },
+          "ranking": {
+            "type": "integer",
+            "title": "Ranking",
+            "default": 0
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider_id",
+          "model_id",
+          "display_name",
+          "pricing_version",
+          "monthly_total_usd",
+          "annual_total_usd",
+          "explanation",
+          "compatible_pricing_features",
+          "limitations"
+        ],
+        "title": "ModelRecommendation"
+      },
+      "OptimizationRequest": {
+        "properties": {
+          "workload": {
+            "$ref": "#/components/schemas/WorkloadCreate"
+          },
+          "caching": {
+            "$ref": "#/components/schemas/CacheScenario"
+          },
+          "batch": {
+            "$ref": "#/components/schemas/BatchScenario"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteAllocation"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Routes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workload"
+        ],
+        "title": "OptimizationRequest"
+      },
+      "OptimizationResponse": {
+        "properties": {
+          "baseline_provider_id": {
+            "type": "string",
+            "title": "Baseline Provider Id"
+          },
+          "baseline_model_id": {
+            "type": "string",
+            "title": "Baseline Model Id"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/CostSummary"
+          },
+          "prompt_caching": {
+            "$ref": "#/components/schemas/OptimizationVariant"
+          },
+          "batch_processing": {
+            "$ref": "#/components/schemas/OptimizationVariant"
+          },
+          "model_routing": {
+            "$ref": "#/components/schemas/OptimizationVariant"
+          },
+          "combined": {
+            "$ref": "#/components/schemas/OptimizationVariant"
+          },
+          "capability_evidence": {
+            "type": "string",
+            "title": "Capability Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseline_provider_id",
+          "baseline_model_id",
+          "baseline",
+          "prompt_caching",
+          "batch_processing",
+          "model_routing",
+          "combined",
+          "capability_evidence"
+        ],
+        "title": "OptimizationResponse"
+      },
+      "OptimizationVariant": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "monthly_total_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Total Usd"
+          },
+          "annual_total_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Total Usd"
+          },
+          "monthly_savings_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Savings Usd"
+          },
+          "annual_savings_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Savings Usd"
+          },
+          "savings_percentage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Savings Percentage"
+          },
+          "pricing_versions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pricing Versions"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "exclusions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exclusions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "title": "OptimizationVariant"
+      },
       "PriceLine": {
         "properties": {
           "component": {
@@ -993,6 +1924,114 @@
           "catalog_version"
         ],
         "title": "PricingSnapshot"
+      },
+      "RecommendationRequest": {
+        "properties": {
+          "workload": {
+            "$ref": "#/components/schemas/IntakeDraft-Input"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workload"
+        ],
+        "title": "RecommendationRequest"
+      },
+      "RecommendationResponse": {
+        "properties": {
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "clarification_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Clarification Questions"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/ModelRecommendation"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "excluded_models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Models"
+          },
+          "capability_evidence": {
+            "type": "string",
+            "title": "Capability Evidence"
+          },
+          "reasoning_mode": {
+            "type": "string",
+            "enum": [
+              "openrouter",
+              "deterministic_fallback"
+            ],
+            "title": "Reasoning Mode",
+            "default": "deterministic_fallback"
+          },
+          "reasoning_notice": {
+            "type": "string",
+            "title": "Reasoning Notice",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "missing_fields",
+          "clarification_questions",
+          "recommendations",
+          "excluded_models",
+          "capability_evidence"
+        ],
+        "title": "RecommendationResponse"
+      },
+      "RouteAllocation": {
+        "properties": {
+          "provider_id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Model Id"
+          },
+          "traffic_percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Traffic Percentage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider_id",
+          "model_id",
+          "traffic_percentage"
+        ],
+        "title": "RouteAllocation"
       },
       "ValidationError": {
         "properties": {

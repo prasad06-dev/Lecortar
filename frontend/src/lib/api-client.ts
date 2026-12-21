@@ -23,3 +23,12 @@ export const estimateSavedWorkload = (id: number) => request<Estimate>(`/workloa
 export type EstimateList = paths["/api/v1/estimates"]["get"]["responses"][200]["content"]["application/json"];
 export const getEstimates = (workloadId?: number) => request<EstimateList>(`/estimates${workloadId ? `?workload_id=${workloadId}` : ""}`);
 export const getEstimate = (id: number) => request<Estimate>(`/estimates/${id}`);
+
+export type IntakeParseResponse = paths["/api/v1/intake/parse"]["post"]["responses"][200]["content"]["application/json"];
+export type IntakeDraft = IntakeParseResponse["workload"];
+export type RecommendationResponse = paths["/api/v1/recommendations"]["post"]["responses"][200]["content"]["application/json"];
+export const parseIntake = (description: string) => request<IntakeParseResponse>("/intake/parse", { method: "POST", body: JSON.stringify({ description }) });
+export const getRecommendations = (workload: IntakeDraft) => request<RecommendationResponse>("/recommendations", { method: "POST", body: JSON.stringify({ workload }) });
+export type OptimizationRequest = paths["/api/v1/optimizations/simulate"]["post"]["requestBody"]["content"]["application/json"];
+export type OptimizationResponse = paths["/api/v1/optimizations/simulate"]["post"]["responses"][200]["content"]["application/json"];
+export const simulateOptimization = (value: OptimizationRequest) => request<OptimizationResponse>("/optimizations/simulate", { method: "POST", body: JSON.stringify(value) });
