@@ -20,20 +20,23 @@ vi.mock("next/link", () => ({
 vi.mock("@/lib/api-client", () => ({
   deleteWorkload: vi.fn(), estimateSavedWorkload: vi.fn(), estimateWorkload: vi.fn(),
   getEstimate: vi.fn(), getEstimates: vi.fn(), getCatalog: vi.fn(), getWorkloads: vi.fn(), saveWorkload: vi.fn(),
+  getCurrentAccount: vi.fn().mockResolvedValue({ id: 1, email: "test@example.com" }),
+  getEstimateAnalytics: vi.fn().mockResolvedValue([]),
 }));
 
 const catalog = {
   catalog_version: "test-catalog",
   models: [
-    { provider_id: "openai", provider_name: "OpenAI", model_id: "gpt-6-luna", display_name: "GPT-6 Luna", context_limit: 1000000, pricing: [] },
-    { provider_id: "deepseek", provider_name: "DeepSeek", model_id: "deepseek-flash", display_name: "DeepSeek Flash", context_limit: 1000000, pricing: [] },
+    { provider_id: "openai", provider_name: "OpenAI", model_id: "gpt-6-luna", display_name: "GPT-6 Luna", context_limit: 1000000, quality_tier: "smallest", supported_tasks: ["chat"], pricing: [] },
+    { provider_id: "deepseek", provider_name: "DeepSeek", model_id: "deepseek-flash", display_name: "DeepSeek Flash", context_limit: 1000000, quality_tier: "mid_tier", supported_tasks: ["chat"], pricing: [] },
   ],
 } as Catalog;
 const workload = {
   id: 7, name: "Support bot", provider_id: "openai", model_id: "gpt-6-luna", monthly_requests: 1000,
   avg_input_tokens: 1000, avg_output_tokens: 500, cached_input_tokens_per_request: 0,
-  cache_write_tokens_per_request: 0, cache_write_ttl: null, batch_request_percentage: "0",
+  cache_write_tokens_per_request: 0, cache_write_ttl: null, batch_request_percentage: 0,
   peak_request_percentage: null, average_cache_storage_hours: null,
+  task_type: "chat", quality_requirement: "good_enough", repeated_prefix_percentage: 0,
   created_at: "2026-12-20T00:00:00Z", updated_at: "2026-12-20T00:00:00Z",
 } as Workload;
 const estimate = {
@@ -75,8 +78,9 @@ describe("workload management", () => {
   it("edits and deletes a saved workload", async () => {
     vi.mocked(getWorkloads).mockResolvedValue([workload]);
     render(<WorkloadsPage />);
-    const row = await screen.findByText("Support bot");
-    const listItem = row.closest("li");
+    const editButton = await screen.findByRole("button", { name: "Edit Support bot" });
+    const row = editButton.closest("li");
+    const listItem = row;
     expect(listItem).not.toBeNull();
     fireEvent.click(within(listItem as HTMLElement).getByRole("button", { name: "Edit Support bot" }));
     expect(await screen.findByRole("heading", { name: "Edit workload" })).toBeTruthy();
@@ -94,8 +98,8 @@ describe("workload management", () => {
     vi.mocked(getWorkloads).mockResolvedValue([workload]);
     vi.mocked(getEstimates).mockResolvedValue([estimate]);
     render(<WorkloadsPage />);
-    const row = await screen.findByText("Support bot");
-    fireEvent.click(within(row.closest("li") as HTMLElement).getByRole("button", { name: "Estimate Support bot" }));
+    const estimateButton = await screen.findByRole("button", { name: "Estimate Support bot" });
+    fireEvent.click(within(estimateButton.closest("li") as HTMLElement).getByRole("button", { name: "Estimate Support bot" }));
     expect(await screen.findByText("Estimate ? $1.23/month")).toBeTruthy();
     expect(screen.getByText("Input")).toBeTruthy();
     expect(screen.getByRole("link", { name: "https://example.com/pricing" }).getAttribute("href")).toBe("https://example.com/pricing");

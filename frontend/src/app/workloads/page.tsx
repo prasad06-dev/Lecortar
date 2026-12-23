@@ -3,6 +3,8 @@
 import { type FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { Activity, Pencil, Trash2 } from "lucide-react";
+import { EstimateHistoryChart } from "@/components/dashboard/estimate-history-chart";
+import { WorkspaceGate } from "@/components/auth/workspace-gate";
 
 import {
   deleteWorkload,
@@ -32,6 +34,9 @@ const blank: WorkloadPayload = {
   batch_request_percentage: 0,
   peak_request_percentage: null,
   average_cache_storage_hours: null,
+  task_type: "chat",
+  quality_requirement: "good_enough",
+  repeated_prefix_percentage: 0,
 };
 
 const providersWithCacheWrites = ["openai", "anthropic", "google"];
@@ -47,9 +52,14 @@ type NumericField = keyof Pick<
   | "batch_request_percentage"
   | "peak_request_percentage"
   | "average_cache_storage_hours"
+  | "repeated_prefix_percentage"
 >;
 
 export default function WorkloadsPage() {
+  return <WorkspaceGate><WorkloadsContent /></WorkspaceGate>;
+}
+
+function WorkloadsContent() {
   const [catalog, setCatalog] = useState<Catalog>();
   const [workloads, setWorkloads] = useState<Workload[]>([]);
   const [estimates, setEstimates] = useState<Estimate[]>([]);
@@ -121,9 +131,12 @@ export default function WorkloadsPage() {
       cached_input_tokens_per_request: workload.cached_input_tokens_per_request,
       cache_write_tokens_per_request: workload.cache_write_tokens_per_request,
       cache_write_ttl: workload.cache_write_ttl,
-      batch_request_percentage: workload.batch_request_percentage,
-      peak_request_percentage: workload.peak_request_percentage,
-      average_cache_storage_hours: workload.average_cache_storage_hours,
+      batch_request_percentage: workload.batch_request_percentage ?? 0,
+      peak_request_percentage: workload.peak_request_percentage ?? null,
+      average_cache_storage_hours: workload.average_cache_storage_hours ?? null,
+      task_type: workload.task_type,
+      quality_requirement: workload.quality_requirement,
+      repeated_prefix_percentage: workload.repeated_prefix_percentage ?? 0,
     });
     setEditingId(workload.id);
     setSelectedEstimate(undefined);
@@ -275,6 +288,9 @@ export default function WorkloadsPage() {
           {numericField("Requests per month", "monthly_requests", true)}
           {numericField("Input tokens per request", "avg_input_tokens", true)}
           {numericField("Output tokens per request", "avg_output_tokens", true)}
+          <label className="grid gap-1 text-sm">Task type<select value={form.task_type} onChange={(event) => setForm({ ...form, task_type: event.target.value as WorkloadPayload["task_type"] })} className="rounded-md border bg-background p-2"><option value="chat">Chat</option><option value="classification_extraction">Classification / extraction</option><option value="summarisation">Summarisation</option><option value="code_generation">Code generation</option><option value="rag_qa">RAG / Q&amp;A</option><option value="agentic">Agentic / multi-step</option></select></label>
+          <label className="grid gap-1 text-sm">Quality requirement<select value={form.quality_requirement} onChange={(event) => setForm({ ...form, quality_requirement: event.target.value as WorkloadPayload["quality_requirement"] })} className="rounded-md border bg-background p-2"><option value="frontier">Frontier</option><option value="good_enough">Good enough</option><option value="cheapest">Cheapest</option></select></label>
+          {numericField("Repeated prefix percentage", "repeated_prefix_percentage")}
           {numericField("Cached input tokens per request", "cached_input_tokens_per_request")}
           {providersWithCacheWrites.includes(form.provider_id) && (
             <>
@@ -405,6 +421,8 @@ export default function WorkloadsPage() {
               </ul>
             )}
           </div>
+
+          <EstimateHistoryChart workloads={workloads} />
 
           {selectedEstimate && (
             <div className="rounded-xl border bg-card p-5">

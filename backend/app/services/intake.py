@@ -1,11 +1,18 @@
 import re
 from decimal import Decimal
 
+from sqlalchemy.orm import Session
+
 from app.core.config import get_settings
 from app.llm.client import OpenRouterClient, OpenRouterError
 from app.llm.config import openrouter_config
 from app.llm.schemas import IntakeExtractionResponse
 from app.schemas.intake import IntakeDraft, IntakeParseResponse
+from app.services.abuse_controls import (
+    reconcile_llm_budget,
+    release_llm_reservation,
+    reserve_llm_budget,
+)
 
 _NUMBER = r"([\d,]+(?:\.\d+)?)\s*([kKmMbB]?)"
 
@@ -167,13 +174,33 @@ def parse_description(description: str) -> IntakeParseResponse:
 
 
 def parse_description_with_llm(
-    description: str, client: OpenRouterClient | None = None
+    description: str, client: OpenRouterClient | None = None, session: Session | None = None
 ) -> IntakeParseResponse:
     """Use strict extraction when configured and fall back to the deterministic parser."""
     deterministic = parse_description(description)
     config = openrouter_config(get_settings())
     if not config.enabled or config.provider != "openrouter":
         return deterministic
+    settings = get_settings()
+    if settings.openrouter_model == "openrouter/free":
+        # OpenRouter documents this router as zero-cost; arbitrary/paid model rates
+        # remain fail-closed until the operator configures verified exact rates.
+        input_rate = output_rate = Decimal(0)
+    elif (
+        settings.llm_input_usd_per_million_tokens is None
+        or settings.llm_output_usd_per_million_tokens is None
+    ):
+        raise RuntimeError(
+            "Verified OpenRouter model pricing must be configured for budget enforcement"
+        )
+    else:
+        input_rate = Decimal(str(settings.llm_input_usd_per_million_tokens))
+        output_rate = Decimal(str(settings.llm_output_usd_per_million_tokens))
+    input_bound = len(description.encode("utf-8")) + 4096
+    output_bound = settings.llm_output_token_limit
+    reservation = Decimal(input_bound) * input_rate / 1_000_000
+    reservation += Decimal(output_bound) * output_rate / 1_000_000
+    reservation_id = reserve_llm_budget(session, reservation)
     client = client or OpenRouterClient(config)
     prompt = [
         {
@@ -191,6 +218,9 @@ def parse_description_with_llm(
     ]
     try:
         extracted = client.complete(prompt, IntakeExtractionResponse, "workload_intake")
+        actual_cost = getattr(client, "last_cost_usd", None)
+        if actual_cost is not None:
+            reconcile_llm_budget(session, reservation_id, Decimal(str(actual_cost)))
         values = extracted.model_dump(exclude={"evidence"}, exclude_none=True)
         for field in values:
             quote = extracted.evidence.get(field)
@@ -204,7 +234,9 @@ def parse_description_with_llm(
             name=(extracted.application_purpose[:120] if extracted.application_purpose else None),
             **values,
         )
-    except (OpenRouterError, ValueError, TypeError):
+    except (OpenRouterError, ValueError, TypeError) as exc:
+        if isinstance(exc, OpenRouterError) and exc.definitely_not_processed:
+            release_llm_reservation(session, reservation_id)
         return deterministic
 
     required = ["monthly_requests", "avg_input_tokens", "avg_output_tokens"]

@@ -18,6 +18,11 @@ class BatchScenario(BaseModel):
     batch_request_percentage: Decimal = Field(default=Decimal(0), ge=0, le=100)
 
 
+class MeterlineScenario(BaseModel):
+    enabled: bool = False
+    eligible_capacity_percentage: Decimal = Field(default=Decimal(100), ge=0, le=100)
+
+
 class RouteAllocation(BaseModel):
     provider_id: str = Field(min_length=1, max_length=40)
     model_id: str = Field(min_length=1, max_length=100)
@@ -25,13 +30,25 @@ class RouteAllocation(BaseModel):
 
 
 class OptimizationRequest(BaseModel):
-    workload: WorkloadCreate
+    workload: WorkloadCreate | None = None
+    workload_lines: list[WorkloadCreate] = Field(default_factory=list, min_length=0, max_length=50)
     caching: CacheScenario = Field(default_factory=CacheScenario)
     batch: BatchScenario = Field(default_factory=BatchScenario)
+    meterline: MeterlineScenario = Field(default_factory=MeterlineScenario)
     routes: list[RouteAllocation] = Field(default_factory=list, max_length=10)
 
     @model_validator(mode="after")
     def validate_route_allocations(self):
+        if self.workload is None and not self.workload_lines:
+            raise ValueError("Provide workload or workload_lines")
+        if self.workload is not None and self.workload_lines:
+            raise ValueError("Use workload_lines for multi-workload requests")
+        if len(self.workload_lines) == 1:
+            raise ValueError("Use workload for a single workload request")
+        if self.workload is None:
+            if self.routes:
+                raise ValueError("Routing must be configured per workload line")
+            return self
         total = sum((route.traffic_percentage for route in self.routes), Decimal(0))
         if total > 100:
             raise ValueError("Routed traffic allocations cannot exceed 100%")
@@ -60,6 +77,10 @@ class OptimizationVariant(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     exclusions: list[str] = Field(default_factory=list)
+    eligible_capacity_percentage: Decimal | None = None
+    eligible_capacity_cost_monthly_usd: Decimal | None = None
+    capacity_discount_percentage: Decimal | None = None
+    capacity_discount_monthly_usd: Decimal | None = None
 
 
 class OptimizationResponse(BaseModel):
@@ -70,4 +91,13 @@ class OptimizationResponse(BaseModel):
     batch_processing: OptimizationVariant
     model_routing: OptimizationVariant
     combined: OptimizationVariant
+    meterline: OptimizationVariant
+    combined_with_meterline: OptimizationVariant
     capability_evidence: str
+    workload_results: list["WorkloadOptimizationResult"]
+
+
+class WorkloadOptimizationResult(BaseModel):
+    name: str
+    baseline: CostSummary
+    combined: OptimizationVariant

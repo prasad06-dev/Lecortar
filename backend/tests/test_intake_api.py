@@ -1,8 +1,17 @@
+from datetime import UTC, datetime
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
+from app.api.deps import require_account
 from app.core.config import Settings
+from app.db.base import Base
+from app.db.session import get_session
 from app.main import app
+from app.models import AccountUser
 
 client = TestClient(app)
 
@@ -13,6 +22,51 @@ def keep_recommendation_tests_offline(monkeypatch):
         "app.services.recommendations.get_settings",
         lambda: Settings(llm_enabled=False),
     )
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    with factory() as session:
+        account = AccountUser(
+            email="intake-tests@example.com",
+            password_hash="test-only",
+            account_type="individual",
+            email_verified_at=datetime.now(UTC),
+        )
+        session.add(account)
+        session.commit()
+        account_id = account.id
+
+    def session_override():
+        with factory() as session:
+            yield session
+
+    previous = app.dependency_overrides.get(get_session)
+    previous_account = app.dependency_overrides.get(require_account)
+    app.dependency_overrides[get_session] = session_override
+
+    def account_override():
+        with factory() as session:
+            yield session.get(AccountUser, account_id)
+
+    app.dependency_overrides[require_account] = account_override
+    settings = Settings(
+        _env_file=None, llm_enabled=False, rate_limit_hash_secret="test-rate-secret"
+    )
+    monkeypatch.setattr("app.api.v1.intake.get_settings", lambda: settings)
+    monkeypatch.setattr("app.services.intake.get_settings", lambda: settings)
+    yield
+    if previous is None:
+        app.dependency_overrides.pop(get_session, None)
+    else:
+        app.dependency_overrides[get_session] = previous
+    if previous_account is None:
+        app.dependency_overrides.pop(require_account, None)
+    else:
+        app.dependency_overrides[require_account] = previous_account
+    Base.metadata.drop_all(engine)
+    engine.dispose()
 
 
 def test_intake_extracts_supported_quantities_without_inventing_missing_values():

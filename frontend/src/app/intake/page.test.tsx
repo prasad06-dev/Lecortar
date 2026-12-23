@@ -9,6 +9,9 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/api-client", () => ({
   getRecommendations: vi.fn(),
+  getCurrentAccount: vi.fn().mockResolvedValue({ id: 1, email: "test@example.com" }),
+  getWorkloads: vi.fn().mockResolvedValue([]),
+  getWorkloadGroups: vi.fn().mockResolvedValue([]),
   parseIntake: vi.fn(),
   simulateOptimization: vi.fn(),
 }));
@@ -27,6 +30,9 @@ describe("natural-language intake", () => {
         monthly_requests: 12000,
         avg_input_tokens: 2000,
         avg_output_tokens: 400,
+        task_type: "chat",
+        quality_requirement: "good_enough",
+        repeated_prefix_percentage: "0",
         cached_input_tokens_per_request: null,
         cache_write_tokens_per_request: null,
         batch_request_percentage: null,
@@ -45,6 +51,8 @@ describe("natural-language intake", () => {
       capability_evidence: "No verified task capability data.",
       reasoning_mode: "openrouter",
       reasoning_notice: "OpenRouter selected the ordering.",
+      eligibility_status: "eligible",
+      eligibility_notice: "",
       recommendations: [{
         provider_id: "openai",
         model_id: "gpt-6-luna",
@@ -77,6 +85,7 @@ describe("natural-language intake", () => {
     });
 
     render(<IntakePage />);
+    await screen.findByLabelText("Application and expected usage");
     fireEvent.change(screen.getByLabelText("Application and expected usage"), {
       target: { value: "A support assistant expects 12k requests/month" },
     });
@@ -87,7 +96,7 @@ describe("natural-language intake", () => {
     await waitFor(() => expect(getRecommendations).toHaveBeenCalledWith(expect.objectContaining({ avg_input_tokens: 2500 })));
     expect((await screen.findAllByText(/GPT-6 Luna/)).length).toBeGreaterThan(0);
     expect(screen.getByText("No verified task capability data.")).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toContain("AI-ranked by OpenRouter");
+    expect(screen.getByRole("status").textContent).toContain("deterministic model ranking");
     expect(screen.getByText("Trade-off: Lowest estimated monthly cost.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Baseline model"), { target: { value: "openai/gpt-6-luna" } });
     fireEvent.change(screen.getByLabelText("Alternative model"), { target: { value: "mistral/mistral-5-flash" } });
@@ -99,6 +108,9 @@ describe("natural-language intake", () => {
       batch_processing: { available: true, monthly_total_usd: "3.15", annual_total_usd: "37.80", monthly_savings_usd: "1.05", annual_savings_usd: "12.60", savings_percentage: "25", pricing_versions: ["openai-gpt-6-luna-2026-12"], assumptions: ["batch assumptions"], limitations: [], exclusions: [] },
       model_routing: { available: true, monthly_total_usd: "4.20", annual_total_usd: "50.40", monthly_savings_usd: "0", annual_savings_usd: "0", savings_percentage: "0", pricing_versions: ["openai-gpt-6-luna-2026-12"], assumptions: [], limitations: [], exclusions: [] },
       combined: { available: true, monthly_total_usd: "1.58", annual_total_usd: "18.96", monthly_savings_usd: "2.62", annual_savings_usd: "31.44", savings_percentage: "62.38", pricing_versions: ["openai-gpt-6-luna-2026-12"], assumptions: ["combined"], limitations: [], exclusions: [] },
+      meterline: { available: true, monthly_total_usd: "3.36", annual_total_usd: "40.32", monthly_savings_usd: "0.84", annual_savings_usd: "10.08", savings_percentage: "20", pricing_versions: [], assumptions: [], limitations: [], exclusions: [] },
+      combined_with_meterline: { available: true, monthly_total_usd: "1.26", annual_total_usd: "15.12", monthly_savings_usd: "2.94", annual_savings_usd: "35.28", savings_percentage: "70", pricing_versions: [], assumptions: [], limitations: [], exclusions: [] },
+      workload_results: [],
       capability_evidence: "Unknown capabilities.",
     });
     fireEvent.click(screen.getByRole("button", { name: "Evaluate optimization scenarios" }));

@@ -1,63 +1,56 @@
 # Lecortar
 
-Lecortar analyzes LLM workloads and simulates cost optimization opportunities. The MVP is an estimate and recommendation platform, not a live LLM gateway.
+Lecortar is a workload-shaped LLM cost comparison and optimization simulator for engineering leaders and founders who need to review token spend across model providers. It produces deterministic estimates and immutable shareable reports; it is not a production inference gateway and does not report provider billing as actual spend.
 
-## Repository layout
+**Deployment:** [DEPLOYMENT URL — TO BE ADDED]
 
-- `frontend/`: Next.js App Router application.
-- `backend/`: FastAPI application and calculation/service modules.
-- `docs/`: reference research, architecture, API contract, and shared rules.
-- `supabase/migrations/`: database migration artifacts; Alembic owns schema migrations under `backend/alembic/`.
-- `Lecortar-research/`: local reference clones, kept outside production application code.
+## Submission media
 
-## Prerequisites
+- **Application screenshots:** PENDING. Add at least three genuine screenshots from a running build, or one genuine 30-second-or-longer screen recording. No screenshot is claimed in this repository; the current `frontend/public` assets are icons and a logo, not application screenshots.
+- **Demo video:** PENDING USER INPUT. Add a public YouTube or Loom URL after recording the real application.
+- **Public repository:** PENDING. The configured GitHub repository is private; public visibility and submission access have not been verified.
 
-- Node.js 20.9 or newer and npm.
-- Python 3.12 or newer (the local environment currently has Python 3.14.6).
-- PostgreSQL URL for live database connectivity; Supabase PostgreSQL is the intended host.
+## Quick start
 
-## Local setup
+### Requirements
 
-1. Copy the root `.env.example` to `.env` and set `DATABASE_URL` when a PostgreSQL instance is available. Copy `frontend/.env.example` to `frontend/.env.local`. Keep credentials private.
-2. Backend: `cd backend`, create/activate a virtual environment, install `python -m pip install -e ".[dev]"`, then run `python -m uvicorn app.main:app --reload --port 8000`.
-3. Frontend: `cd frontend`, run `npm ci`, then `npm run dev`.
-4. Open `http://localhost:3000`. FastAPI docs are at `http://localhost:8000/docs`.
+- Node.js 20.9+ and npm.
+- Python 3.12+.
+- PostgreSQL for persistent local integration. Unit/API tests have their own SQLite fixtures; these do not prove PostgreSQL behavior.
 
-Frontend calls the backend at `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8000`). Configure `CORS_ORIGINS` in the backend environment for the frontend origin.
+### Run locally
 
-On Windows PowerShell systems where script execution policy blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
+1. Copy root `.env.example` to an untracked `.env` and set local values. Do not commit it. Copy `frontend/.env.example` to `frontend/.env.local` and set `NEXT_PUBLIC_API_BASE_URL`.
+2. In `backend`, create a virtual environment, install `python -m pip install -e ".[dev]"`, apply migrations with `python -m alembic upgrade head` against the intended local database, then run `python -m uvicorn app.main:app --reload --port 8000`.
+3. In `frontend`, run `npm ci` and `npm run dev`.
+4. Open `http://localhost:3000`; API docs are at `http://localhost:8000/docs`.
+5. For PostgreSQL tests, use a separate local database named `lecortar_test` through `LECORTAR_TEST_DATABASE_URL`. Never point the test suite at production or a development database.
+
+### Environment variable names
+
+Backend settings are documented in `.env.example`: `DATABASE_URL`, `CORS_ORIGINS`, `ENVIRONMENT`, `LLM_PROVIDER`, `LLM_ENABLED`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_BASE_URL`, `LLM_TIMEOUT_SECONDS`, `LLM_INPUT_USD_PER_MILLION_TOKENS`, `LLM_OUTPUT_USD_PER_MILLION_TOKENS`, `LLM_OUTPUT_TOKEN_LIMIT`, `LLM_DAILY_BUDGET_USD`, `LLM_RATE_LIMIT_REQUESTS`, `LEAD_RATE_LIMIT_REQUESTS`, `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_HASH_SECRET`, `TRUSTED_PROXY_IPS`, `OPENAI_API_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `PUBLIC_APP_URL`. Frontend uses `NEXT_PUBLIC_API_BASE_URL`. Values are intentionally omitted here.
+
+### Intended deployment
+
+Deployment has not been completed. Intended topology: Next.js on Vercel, FastAPI on Render, and managed PostgreSQL. Create separate production secrets in each host, set the backend CORS origin to the Vercel domain, set the frontend API base URL to the Render API, configure trusted proxy addresses and HTTPS cookies, then apply Alembic migrations to a new production database before opening traffic. Verify a backup/restore plan, health/readiness, email delivery, browser behavior, and Lighthouse mobile scores before submission.
+
+## Decisions
+
+1. **Mandatory sign-in for full audits and private workspaces:** the assignment describes an anonymous visitor journey. Lecortar deliberately requires authentication for intake, saved workloads, estimates, optimization and report creation so records have enforceable owner or organization scopes. The public landing and illustrative demo remain accessible. This is an explicit departure from the assignment's “No login is required” requirement; Lecortar does not claim strict compliance with that item.
+2. **LLM for extraction, deterministic code for recommendations and math:** model output is schema-validated, reviewable and allowed to fall back to manual parsing. Ranking and costs use catalog-backed backend logic so the LLM cannot invent prices or change authoritative totals.
+3. **PostgreSQL and Alembic for shared state:** report snapshots, invitations, budget reservations and IP windows need durable cross-worker state and constraints. SQLite fixtures remain useful for fast tests but are not evidence for PostgreSQL locking.
+4. **Decimal-based money and string JSON representation:** exact decimal arithmetic avoids binary-float currency drift. Monetary decimals serialize as strings where the contract requires exact precision; visual chart consumers explicitly convert them to numbers.
+5. **Shared database controls instead of process-local counters:** atomic reservations and rate-window upserts coordinate backend workers. The trade-off is database contention and fail-closed behavior when the database is unavailable.
+
+## Main workflows and evidence
+
+- Anonymous visitors can view the public landing and catalog-backed illustrative demo.
+- Signed-in users can parse and edit workload data, manage ordered workload groups, receive deterministic comparisons, simulate caching/batch/routing and eligible Meterline capacity, and create reports.
+- Reports preserve input and calculation snapshots; public report endpoints omit private lead contact data. Report links have expiration and generated Open Graph/Twitter metadata.
+- Resend is used for configured reset, invitation, and report emails. Registration does not send verification mail; email verification is not a workspace prerequisite.
+- OpenRouter is optional and used for plain-English intake parsing only. A database-backed $5/day UTC reservation cap and distributed rate limits fail closed; a missing/invalid configuration falls back or rejects before provider execution according to the endpoint.
+- The catalog contains 21 entries across six providers, with only two distinct DeepSeek API offerings. Catalog evidence and unresolved pricing discrepancies are documented in `PRICING_SOURCES.md` and `MODEL_TIERS.md`.
 
 ## Checks
 
-- Backend tests: `cd backend && python -m pytest`
-- PostgreSQL integration tests: see `docs/DATABASE_TESTING.md`; they require a dedicated local `lecortar_test` database URL
-- Backend lint: `cd backend && python -m ruff check .`
-- Frontend tests: `cd frontend && npm test`
-- Frontend lint: `cd frontend && npm run lint`
-- Frontend type check: `cd frontend && npm run typecheck`
-- Frontend production build: `cd frontend && npm run build`
-- Alembic history: from `backend`, `python -m alembic heads`
-- Export OpenAPI: from `backend`, `python scripts/export_openapi.py`
-- Generate frontend API types: from `frontend`, `npm run generate:api`
-
-The API exposes workload and estimate routes, natural-language intake, pricing-compatible recommendations, and request-time optimization simulations. Intake uses strict OpenRouter extraction when configured and available, with deterministic parsing as fallback. Recommendation ranking uses OpenRouter when configured and otherwise falls back to deterministic pricing order. The LLM may reorder only backend-validated candidate IDs. All prices come from the shared pricing engine. Current capability records are explicitly unknown, so recommendations do not claim task-quality fit. Database health indicates configuration only and does not claim successful live connectivity.
-
-### Optimization simulations
-
-The intake workflow lets users select a baseline and compare caching, batch, model-routing, and combined cost scenarios. Cache and batch assumptions are priced using each provider's catalogued billing strategy. Unsupported provider combinations are shown as unavailable. Traffic routing is simulation-only and does not send requests to model providers. Annual values assume the displayed monthly workload repeats unchanged for 12 months. Capability evidence remains unknown where model-specific verification has not been recorded.
-
-### OpenRouter recommendations
-
-Copy the root `.env.example` to an untracked `.env` and set `OPENROUTER_API_KEY` from your [OpenRouter API keys page](https://openrouter.ai/settings/keys). Set `OPENROUTER_MODEL` to a currently served Qwen model from the [OpenRouter model catalog](https://openrouter.ai/api/v1/models). The OpenRouter catalog currently lists `qwen/qwen3.8-27b:free`, but its model endpoint listing returned no serving endpoints during verification, so the example leaves the model blank instead of selecting an unavailable endpoint. Active Qwen model variants may be paid; check current pricing before selecting one. Configure `OPENROUTER_BASE_URL`, `LLM_TIMEOUT_SECONDS`, `LLM_ENABLED`, and `LLM_PROVIDER` there when needed. The key stays in the backend environment and is never sent to the browser. An empty key/model or provider failure keeps the recommendation endpoint available through deterministic fallback.
-
-To run the normal offline tests, use `cd backend && python -m pytest tests/test_llm_recommendations.py`. For an opt-in live smoke test, set an active `OPENROUTER_MODEL` and `OPENROUTER_API_KEY` in the untracked root `.env`, then from `backend` run:
-
-```powershell
-$env:LECORTAR_OPENROUTER_SMOKE = "1"
-python -m pytest tests/test_llm_recommendations.py -k live_smoke
-Remove-Item Env:LECORTAR_OPENROUTER_SMOKE
-```
-
-Do not put keys in commands, source files, or committed environment files.
-
-See `docs/REFERENCE_ANALYSIS.md` for inspected references and `docs/ARCHITECTURE.md` for the selected design.
+Commands and exact latest recorded outcomes are in [`TESTS.md`](TESTS.md). The local backend suite recently reported 141 passed and 7 skipped; PostgreSQL integration and the opt-in live OpenRouter test were not run in that process. Frontend reported 13 tests passing, with lint, typecheck and production build passing. These results do not establish deployment, live Resend delivery, Lighthouse scores, or PostgreSQL migration application.

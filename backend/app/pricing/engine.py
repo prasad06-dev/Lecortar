@@ -177,13 +177,16 @@ class MistralStrategy:
         lines = []
         if writes:
             raise ValueError("Mistral cache writes are unsupported")
+        if cached and p.get("cached_input") is None:
+            raise ValueError("Mistral cached-input pricing is not documented for this model")
+        if batch and p.get("batch_multiplier") is None:
+            raise ValueError("Mistral batch pricing is not documented for this model")
         if batch and cached:
             raise ValueError("Mistral batch and cached-input stacking is not documented")
-        for label, tokens, rate in (
-            ("Input", plain, p["input"]),
-            ("Cached input", cached, p["cached_input"]),
-            ("Output", out, p["output"]),
-        ):
+        rate_lines = [("Input", plain, p["input"]), ("Output", out, p["output"])]
+        if cached:
+            rate_lines.append(("Cached input", cached, p["cached_input"]))
+        for label, tokens, rate in rate_lines:
             if tokens:
                 eligible = tokens * batch
                 lines.append(_line(label + " standard", tokens - eligible, rate))
@@ -228,11 +231,12 @@ class FireworksStrategy:
             raise ValueError("Fireworks cache writes are unsupported")
         if batch:
             raise ValueError("Fireworks batch pricing is unavailable in the verified catalog")
-        for label, tokens, rate in (
-            ("Input", plain, p["input"]),
-            ("Cached input", cached, p["cached_input"]),
-            ("Output", out, p["output"]),
-        ):
+        rate_lines = [("Input", plain, p["input"]), ("Output", out, p["output"])]
+        if cached:
+            if p.get("cached_input") is None:
+                raise ValueError("Fireworks cached-input pricing is not documented for this model")
+            rate_lines.append(("Cached input", cached, p["cached_input"]))
+        for label, tokens, rate in rate_lines:
             if tokens:
                 lines.append(_line(label, tokens, rate))
         return _totals(lines, w, p["version"])

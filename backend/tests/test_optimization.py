@@ -211,7 +211,13 @@ def test_no_routes_is_available_and_equal_to_baseline():
 
 def test_capability_evidence_keeps_missing_and_unverified_records_unknown():
     evidence = get_capabilities("openai", "gpt-6-luna")
-    assert evidence and all(item.status == "unknown" for item in evidence)
+    assert any(
+        item.capability == "task_type:chat" and item.status == "supported" for item in evidence
+    )
+    assert any(
+        item.capability == "benchmark and quality equivalence" and item.status == "unknown"
+        for item in evidence
+    )
     assert get_capabilities("missing", "model") == []
     with pytest.raises(ValidationError):
         CapabilityEvidence(
@@ -221,3 +227,70 @@ def test_capability_evidence_keeps_missing_and_unverified_records_unknown():
             verified_on=None,
             note="Invalid status must not be accepted.",
         )
+
+
+def test_multi_workload_optimization_aggregates_independent_costs():
+    first = workload("openai", "gpt-6-luna", name="chat", monthly_requests=1000)
+    second = workload("mistral", "mistral-5-flash", name="summary", monthly_requests=2000)
+    first_result = simulate(scenario(base=first))
+    second_result = simulate(scenario(base=second))
+    combined = simulate(OptimizationRequest(workload_lines=[first, second]))
+    assert len(combined.workload_results) == 2
+    assert combined.baseline.monthly_total_usd == (
+        first_result.baseline.monthly_total_usd + second_result.baseline.monthly_total_usd
+    )
+    assert combined.baseline.annual_total_usd == combined.baseline.monthly_total_usd * 12
+
+
+def test_multi_workload_request_rejects_ambiguous_single_and_multi_inputs():
+    with pytest.raises(ValidationError):
+        OptimizationRequest()
+    with pytest.raises(ValidationError):
+        OptimizationRequest(
+            workload=workload("openai", "gpt-6-luna"),
+            workload_lines=[workload("mistral", "mistral-5-flash")],
+        )
+
+
+def test_meterline_applies_twenty_percent_only_to_eligible_capacity_once():
+    base = workload("openai", "gpt-6-luna", monthly_requests=1000)
+    result = simulate(
+        OptimizationRequest(
+            workload=base,
+            meterline={"enabled": True, "eligible_capacity_percentage": 50},
+        )
+    )
+    assert result.meterline.available
+    assert result.meterline.monthly_total_usd == (
+        result.baseline.monthly_total_usd * Decimal("0.90")
+    ).quantize(Decimal("0.01"))
+    assert result.meterline.monthly_savings_usd == (
+        result.baseline.monthly_total_usd - result.meterline.monthly_total_usd
+    )
+    assert result.meterline.eligible_capacity_percentage == 50
+    assert result.meterline.capacity_discount_percentage == 20
+    assert result.meterline.capacity_discount_monthly_usd == (
+        result.meterline.eligible_capacity_cost_monthly_usd * Decimal("0.2")
+    )
+    assert result.meterline.annual_total_usd == result.meterline.monthly_total_usd * 12
+
+
+def test_meterline_combines_after_other_optimization_levers_without_double_counting():
+    base = workload("openai", "gpt-6-luna", monthly_requests=1000)
+    request = OptimizationRequest(
+        workload=base.model_copy(update={"cache_write_ttl": "30m"}),
+        caching={"enabled": True, "eligible_input_percentage": 100, "cache_hit_rate": 50},
+        meterline={"enabled": True, "eligible_capacity_percentage": 100},
+    )
+    result = simulate(request)
+    assert result.combined.available and result.combined_with_meterline.available
+    assert result.combined_with_meterline.monthly_total_usd == (
+        result.combined.monthly_total_usd * Decimal("0.80")
+    ).quantize(Decimal("0.01"))
+    assert result.combined_with_meterline.monthly_savings_usd == (
+        result.baseline.monthly_total_usd - result.combined_with_meterline.monthly_total_usd
+    )
+    assert result.combined_with_meterline.eligible_capacity_percentage == 100
+    assert result.combined_with_meterline.capacity_discount_monthly_usd == (
+        result.combined_with_meterline.eligible_capacity_cost_monthly_usd * Decimal("0.2")
+    )

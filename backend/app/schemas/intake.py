@@ -12,6 +12,11 @@ class IntakeDraft(BaseModel):
     model_id: str | None = None
     application_purpose: str | None = None
     workload_type: str | None = None
+    task_type: Literal[
+        "chat", "classification_extraction", "summarisation", "code_generation", "rag_qa", "agentic"
+    ] = "chat"
+    quality_requirement: Literal["frontier", "good_enough", "cheapest"] = "good_enough"
+    repeated_prefix_percentage: Decimal = Field(default=Decimal(0), ge=0, le=100)
     monthly_requests: int | None = Field(default=None, gt=0, le=1_000_000_000)
     avg_input_tokens: int | None = Field(default=None, ge=0, le=10_000_000)
     avg_output_tokens: int | None = Field(default=None, ge=0, le=10_000_000)
@@ -64,3 +69,5 @@ class RecommendationResponse(BaseModel):
     capability_evidence: str
     reasoning_mode: Literal["openrouter", "deterministic_fallback"] = "deterministic_fallback"
     reasoning_notice: str = ""
+    eligibility_status: Literal["eligible", "no_eligible_downgrade"] = "eligible"
+    eligibility_notice: str = ""

@@ -1,11 +1,15 @@
+from datetime import UTC, datetime
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.api.deps import require_account
 from app.db.base import Base
 from app.db.session import get_session
 from app.main import app
+from app.models import AccountUser
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
 
@@ -17,6 +21,16 @@ def enable_sqlite_foreign_keys(connection, _record):
 
 TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 Base.metadata.create_all(engine)
+with TestingSession() as session:
+    test_account = AccountUser(
+        email="workload-tests@example.com",
+        password_hash="test-only",
+        account_type="individual",
+        email_verified_at=datetime.now(UTC),
+    )
+    session.add(test_account)
+    session.commit()
+    TEST_ACCOUNT_ID = test_account.id
 
 
 def session_override():
@@ -24,7 +38,13 @@ def session_override():
         yield session
 
 
+def account_override():
+    with TestingSession() as session:
+        yield session.get(AccountUser, TEST_ACCOUNT_ID)
+
+
 app.dependency_overrides[get_session] = session_override
+app.dependency_overrides[require_account] = account_override
 client = TestClient(app)
 
 
@@ -51,6 +71,17 @@ def test_workload_crud_and_saved_estimate_snapshot():
     snapshot = estimate.json()
     history = client.get("/api/v1/estimates").json()
     assert any(item["id"] == snapshot["id"] for item in history)
+    analytics = client.get(
+        f"/api/v1/analytics/estimates?days=365&workload_id={workload_id}&provider_id=openai"
+    )
+    assert analytics.status_code == 200
+    assert len(analytics.json()) == 1
+    point = analytics.json()[0]
+    assert point["estimate_id"] == snapshot["id"]
+    assert point["workload_name"] == "API test"
+    assert point["provider_id"] == "openai"
+    assert point["estimated_monthly_usd"] == snapshot["monthly_total_usd"]
+    assert "actual" not in point
     assert snapshot["workload_id"] == workload_id
     body["name"] = "edited"
     assert client.put(f"/api/v1/workloads/{workload_id}", json=body).json()["name"] == "edited"
@@ -111,3 +142,105 @@ def test_blank_workload_name_is_rejected():
         },
     )
     assert response.status_code == 422
+
+
+def test_group_line_crud_preserves_ids_and_order():
+    line = {
+        "name": "line",
+        "provider_id": "openai",
+        "model_id": "gpt-6-luna",
+        "monthly_requests": 10,
+        "avg_input_tokens": 20,
+        "avg_output_tokens": 5,
+    }
+    created = client.post("/api/v1/workload-groups", json={"name": "group", "lines": [line, line]})
+    assert created.status_code == 201, created.text
+    gid = created.json()["id"]
+    ids = [x["id"] for x in created.json()["lines"]]
+    added = client.post(
+        f"/api/v1/workload-groups/{gid}/lines", json={"workload": line, "position": 1}
+    )
+    assert added.status_code == 201, added.text
+    new_id = added.json()["id"]
+    order = [ids[1], new_id, ids[0]]
+    assert client.put(f"/api/v1/workload-groups/{gid}/lines/order", json=order).status_code == 200
+    assert [x["id"] for x in client.get(f"/api/v1/workload-groups/{gid}/lines").json()] == order
+    edited = dict(
+        line,
+        name="edited",
+        task_type="code_generation",
+        quality_requirement="frontier",
+        repeated_prefix_percentage=25,
+    )
+    response = client.put(f"/api/v1/workload-groups/{gid}/lines/{new_id}", json=edited)
+    assert response.status_code == 200 and response.json()["id"] == new_id
+    assert response.json()["task_type"] == "code_generation"
+    assert client.get(f"/api/v1/workload-groups/{gid}/lines/{new_id}").json()["name"] == "edited"
+    assert client.delete(f"/api/v1/workload-groups/{gid}/lines/{new_id}").status_code == 204
+    assert [x["id"] for x in client.get(f"/api/v1/workload-groups/{gid}/lines").json()] == [
+        ids[1],
+        ids[0],
+    ]
+
+
+def test_group_line_missing_and_invalid_order_rejected():
+    assert client.get("/api/v1/workload-groups/999999/lines").status_code == 404
+    assert client.get("/api/v1/workload-groups/999999/lines/999999").status_code == 404
+    line = {
+        "name": "line",
+        "provider_id": "openai",
+        "model_id": "gpt-6-luna",
+        "monthly_requests": 10,
+        "avg_input_tokens": 20,
+        "avg_output_tokens": 5,
+    }
+    group = client.post(
+        "/api/v1/workload-groups", json={"name": "group", "lines": [line, line]}
+    ).json()
+    assert (
+        client.put(
+            f"/api/v1/workload-groups/{group['id']}/lines/order", json=[group["lines"][0]["id"]]
+        ).status_code
+        == 422
+    )
+
+
+def test_reorder_route_precedes_dynamic_line_route():
+    from app.api.v1.workloads import reorder_group_lines, router
+
+    routes = list(router.routes)
+    reorder = next(i for i, route in enumerate(routes) if route.path.endswith("/lines/order"))
+    dynamic = next(i for i, route in enumerate(routes) if route.path.endswith("/lines/{line_id}"))
+    assert reorder < dynamic
+    assert routes[reorder].endpoint is reorder_group_lines
+
+
+def test_group_create_and_retrieve_emit_numeric_decimal_metadata():
+    line = {
+        "name": "numeric",
+        "provider_id": "openai",
+        "model_id": "gpt-6-luna",
+        "monthly_requests": 5,
+        "avg_input_tokens": 10,
+        "avg_output_tokens": 2,
+        "repeated_prefix_percentage": 25,
+        "batch_request_percentage": 12.5,
+        "peak_request_percentage": 30,
+        "average_cache_storage_hours": 24,
+    }
+    response = client.post(
+        "/api/v1/workload-groups", json={"name": "numeric", "lines": [line, line]}
+    )
+    assert response.status_code == 201, response.text
+    group_id = response.json()["id"]
+    for result in (response.json(), client.get(f"/api/v1/workload-groups/{group_id}").json()):
+        actual = result["lines"][0]
+        for field in (
+            "repeated_prefix_percentage",
+            "batch_request_percentage",
+            "peak_request_percentage",
+            "average_cache_storage_hours",
+        ):
+            assert isinstance(actual[field], (int, float)) and not isinstance(
+                actual[field], bool
+            ), (field, actual[field])

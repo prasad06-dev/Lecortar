@@ -3,8 +3,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-CATALOG_VERSION = "lecortar-2026-12-20.1"
 CATALOG = json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf-8"))
+CATALOG_VERSION = CATALOG["catalog_version"]
 
 
 def models() -> list[dict[str, Any]]:

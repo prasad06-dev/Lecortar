@@ -1,6 +1,6 @@
 {
-  "catalog_version": "lecortar-2026-12-20.1",
-  "captured_at": "2026-12-20",
+  "catalog_version": "lecortar-2026-12-23.5",
+  "captured_at": "2026-12-23",
   "models": [
     {
       "provider_id": "openai",
@@ -25,9 +25,23 @@
           "cache_write_30m": 0.125,
           "cache_write_12h": 0.25,
           "batch_cache_write_30m": 0.0625,
-          "batch_cache_write_12h": 0.125
+          "batch_cache_write_12h": 0.125,
+          "verified_on": "2026-12-23"
         }
-      ]
+      ],
+      "quality_tier": "smallest",
+      "quality_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "classification_extraction",
+        "summarisation",
+        "code_generation",
+        "rag_qa",
+        "agentic"
+      ],
+      "capability_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+      "capability_verified_on": "2026-12-23"
     },
     {
       "provider_id": "anthropic",
@@ -48,9 +62,20 @@
           "cached_input": 0.01,
           "cache_write_5m": 0.125,
           "cache_write_1h": 0.2,
-          "batch_multiplier": 0.5
+          "batch_multiplier": 0.5,
+          "verified_on": "2026-12-23"
         }
-      ]
+      ],
+      "quality_tier": "smallest",
+      "quality_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "classification_extraction",
+        "summarisation"
+      ],
+      "capability_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "capability_verified_on": "2026-12-23"
     },
     {
       "provider_id": "google",
@@ -70,7 +95,8 @@
           "output": 3.75,
           "cached_input": 0.075,
           "cache_storage_per_million_token_hour": 0.5,
-          "batch_multiplier": 0.5
+          "batch_multiplier": 0.5,
+          "verified_on": "2026-12-23"
         },
         {
           "version": "google-gemini-3.8-flash-2027",
@@ -83,9 +109,23 @@
           "output": 7.5,
           "cached_input": 0.15,
           "cache_storage_per_million_token_hour": 1.0,
-          "batch_multiplier": 0.5
+          "batch_multiplier": 0.5,
+          "verified_on": "2026-12-23"
         }
-      ]
+      ],
+      "quality_tier": "mid_tier",
+      "quality_source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "classification_extraction",
+        "summarisation",
+        "code_generation",
+        "rag_qa",
+        "agentic"
+      ],
+      "capability_source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "capability_verified_on": "2026-12-23"
     },
     {
       "provider_id": "mistral",
@@ -104,9 +144,19 @@
           "input": 0.21,
           "output": 0.6,
           "cached_input": 0.025,
-          "batch_multiplier": 0.5
+          "batch_multiplier": 0.5,
+          "verified_on": "2026-12-23"
         }
-      ]
+      ],
+      "quality_tier": "flagship",
+      "quality_source": "https://docs.mistral.ai/models/mistral-5-flash",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "code_generation",
+        "agentic"
+      ],
+      "capability_source": "https://docs.mistral.ai/models/mistral-5-flash",
+      "capability_verified_on": "2026-12-23"
     },
     {
       "provider_id": "deepseek",
@@ -127,9 +177,23 @@
           "peak_output": 1.2,
           "offpeak_input": 0.15,
           "offpeak_cached_input": 0.003,
-          "offpeak_output": 0.6
+          "offpeak_output": 0.6,
+          "verified_on": "2026-12-23"
         }
-      ]
+      ],
+      "quality_tier": "mid_tier",
+      "quality_source": "https://api-docs.deepseek.com/api/list-models/",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "classification_extraction",
+        "summarisation",
+        "code_generation",
+        "rag_qa",
+        "agentic"
+      ],
+      "capability_source": "https://api-docs.deepseek.com/api/list-models/",
+      "capability_verified_on": "2026-12-23"
     },
     {
       "provider_id": "fireworks",
@@ -147,7 +211,522 @@
           "unit": "USD per 1M tokens",
           "input": 0.15,
           "output": 0.6,
-          "cached_input": 0.015
+          "cached_input": 0.015,
+          "verified_on": "2026-12-23"
+        }
+      ],
+      "quality_tier": "mid_tier",
+      "quality_source": "https://fireworks.ai/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "classification_extraction",
+        "summarisation",
+        "code_generation",
+        "rag_qa",
+        "agentic"
+      ],
+      "capability_source": "https://fireworks.ai/pricing",
+      "capability_verified_on": "2026-12-23"
+    },
+    {
+      "provider_id": "openai",
+      "provider_name": "OpenAI",
+      "model_id": "gpt-6.3-astra",
+      "display_name": "GPT-6.3 Astra",
+      "context_limit": 1050000,
+      "quality_tier": "flagship",
+      "quality_source": "https://developers.openai.com/api/docs/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "code_generation",
+        "agentic"
+      ],
+      "capability_source": "https://developers.openai.com/api/docs/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "openai-gpt-6.3-astra-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 8,
+          "output": 40,
+          "cached_input": 0.4,
+          "batch_input": 4,
+          "batch_output": 20,
+          "batch_cached_input": 0.2,
+          "cache_write_30m": 10,
+          "cache_write_12h": 20
+        }
+      ]
+    },
+    {
+      "provider_id": "openai",
+      "provider_name": "OpenAI",
+      "model_id": "gpt-6.2-sol",
+      "display_name": "GPT-6.2 Sol",
+      "context_limit": 1050000,
+      "quality_tier": "mid_tier",
+      "quality_source": "https://developers.openai.com/api/docs/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "code_generation",
+        "agentic"
+      ],
+      "capability_source": "https://developers.openai.com/api/docs/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "openai-gpt-6.2-sol-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 2,
+          "output": 10,
+          "cached_input": 0.1,
+          "batch_input": 1,
+          "batch_output": 5,
+          "batch_cached_input": 0.05,
+          "cache_write_30m": 2.5,
+          "cache_write_12h": 5
+        }
+      ]
+    },
+    {
+      "provider_id": "anthropic",
+      "provider_name": "Anthropic",
+      "model_id": "claude-opus-5-5",
+      "display_name": "Claude Opus 5.5",
+      "context_limit": 1000000,
+      "quality_tier": "flagship",
+      "quality_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "code_generation",
+        "agentic",
+        "rag_qa"
+      ],
+      "capability_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "anthropic-claude-opus-5-5-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 4,
+          "output": 20,
+          "cached_input": 0.2,
+          "cache_write_5m": 5,
+          "cache_write_1h": 8,
+          "batch_multiplier": 0.5
+        }
+      ]
+    },
+    {
+      "provider_id": "anthropic",
+      "provider_name": "Anthropic",
+      "model_id": "claude-sonnet-5-5",
+      "display_name": "Claude Sonnet 5.5",
+      "context_limit": 1000000,
+      "quality_tier": "mid_tier",
+      "quality_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "classification_extraction",
+        "summarisation",
+        "code_generation",
+        "rag_qa",
+        "agentic"
+      ],
+      "capability_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "anthropic-claude-sonnet-5-5-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 2,
+          "output": 10,
+          "cached_input": 0.1,
+          "cache_write_5m": 2.5,
+          "cache_write_1h": 4,
+          "batch_multiplier": 0.5
+        }
+      ]
+    },
+    {
+      "provider_id": "google",
+      "provider_name": "Google",
+      "model_id": "gemini-4-carbon",
+      "display_name": "Gemini 4 Carbon",
+      "context_limit": 1000000,
+      "quality_tier": "flagship",
+      "quality_source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "code_generation",
+        "agentic",
+        "rag_qa"
+      ],
+      "capability_source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "google-gemini-4-carbon-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 4,
+          "output": 20,
+          "cached_input": 0.2,
+          "batch_multiplier": 0.5
+        }
+      ]
+    },
+    {
+      "provider_id": "google",
+      "provider_name": "Google",
+      "model_id": "gemini-4-neon",
+      "display_name": "Gemini 4 Neon",
+      "context_limit": 1000000,
+      "quality_tier": "mid_tier",
+      "quality_source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "code_generation",
+        "agentic",
+        "rag_qa",
+        "summarisation"
+      ],
+      "capability_source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "google-gemini-4-neon-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 3,
+          "output": 15,
+          "cached_input": 0.15,
+          "batch_multiplier": 0.5
+        }
+      ]
+    },
+    {
+      "provider_id": "mistral",
+      "provider_name": "Mistral",
+      "model_id": "mistral-5-nano",
+      "display_name": "Mistral 5 Nano",
+      "context_limit": 1000000,
+      "quality_tier": "smallest",
+      "quality_source": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview/",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "classification_extraction",
+        "chat",
+        "agentic"
+      ],
+      "capability_source": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview/",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "mistral-mistral-5-nano-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview/",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 0.105,
+          "output": 0.3,
+          "cached_input": 0.0125
+        }
+      ]
+    },
+    {
+      "provider_id": "mistral",
+      "provider_name": "Mistral",
+      "model_id": "mistral-large-4-0",
+      "display_name": "Mistral Large 4",
+      "context_limit": 1000000,
+      "quality_tier": "flagship",
+      "quality_source": "https://docs.mistral.ai/inference/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "code_generation",
+        "agentic"
+      ],
+      "capability_source": "https://docs.mistral.ai/inference/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "mistral-mistral-large-4-0-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://docs.mistral.ai/inference/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 0.7,
+          "output": 2.1,
+          "cached_input": 0.07
+        }
+      ]
+    },
+    {
+      "provider_id": "mistral",
+      "provider_name": "Mistral",
+      "model_id": "mistral-small-2603",
+      "display_name": "Mistral Small 4",
+      "context_limit": 1000000,
+      "quality_tier": "mid_tier",
+      "quality_source": "https://docs.mistral.ai/inference/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "classification_extraction",
+        "summarisation",
+        "code_generation",
+        "rag_qa",
+        "agentic"
+      ],
+      "capability_source": "https://docs.mistral.ai/inference/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "mistral-mistral-small-2603-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://docs.mistral.ai/inference/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 0.15,
+          "output": 0.6,
+          "cached_input": null
+        }
+      ]
+    },
+    {
+      "provider_id": "deepseek",
+      "provider_name": "DeepSeek",
+      "model_id": "deepseek-v4-pro",
+      "display_name": "DeepSeek V4 Pro",
+      "context_limit": 1048576,
+      "quality_tier": "unclassified",
+      "quality_source": null,
+      "quality_verified_on": null,
+      "supported_tasks": [
+        "code_generation",
+        "agentic",
+        "rag_qa"
+      ],
+      "capability_source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "deepseek-deepseek-v4-pro-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "peak_input": 0.3,
+          "peak_cached_input": 0.006,
+          "peak_output": 1.2,
+          "offpeak_input": 0.15,
+          "offpeak_cached_input": 0.003,
+          "offpeak_output": 0.6,
+          "input": null,
+          "output": null,
+          "cached_input": null
+        }
+      ],
+      "availability_note": "The provider documents this ID as routed to V4.1 Flash at Flash pricing while V4.1 Pro is pending; it is an accepted API ID, not a separate serving family at this verification date."
+    },
+    {
+      "provider_id": "fireworks",
+      "provider_name": "Fireworks AI",
+      "model_id": "accounts/fireworks/models/gpt-oss-20b",
+      "display_name": "OpenAI gpt-oss-20b (hosted by Fireworks)",
+      "context_limit": 131072,
+      "quality_tier": "smallest",
+      "quality_source": "https://fireworks.ai/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "code_generation",
+        "agentic"
+      ],
+      "capability_source": "https://fireworks.ai/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "fireworks-gpt-oss-20b-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://fireworks.ai/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 0.5,
+          "output": 0.5
+        }
+      ]
+    },
+    {
+      "provider_id": "fireworks",
+      "provider_name": "Fireworks AI",
+      "model_id": "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b",
+      "display_name": "NVIDIA Nemotron 3.5 Lightning 30B A3B",
+      "context_limit": 262144,
+      "quality_tier": "mid_tier",
+      "quality_source": "https://fireworks.ai/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "classification_extraction",
+        "summarisation",
+        "code_generation",
+        "agentic"
+      ],
+      "capability_source": "https://fireworks.ai/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "fireworks-nemotron-lightning-3p5-30b-a3b-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://fireworks.ai/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 0.05,
+          "output": 0.2,
+          "cached_input": 0.01
+        }
+      ]
+    },
+    {
+      "provider_id": "fireworks",
+      "provider_name": "Fireworks AI",
+      "model_id": "accounts/fireworks/models/glm-5p3-flash",
+      "display_name": "GLM 5.3 Flash (hosted by Fireworks)",
+      "context_limit": 1040000,
+      "quality_tier": "mid_tier",
+      "quality_source": "https://fireworks.ai/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "chat",
+        "classification_extraction",
+        "summarisation",
+        "code_generation",
+        "rag_qa",
+        "agentic"
+      ],
+      "capability_source": "https://fireworks.ai/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "fireworks-glm-5p3-flash-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://fireworks.ai/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 0.15,
+          "output": 0.5,
+          "cached_input": 0.03
+        }
+      ]
+    },
+    {
+      "provider_id": "google",
+      "provider_name": "Google",
+      "model_id": "gemini-3.5-flash-lite",
+      "display_name": "Gemini 3.5 Flash-Lite",
+      "context_limit": 1000000,
+      "quality_tier": "smallest",
+      "quality_source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "classification_extraction",
+        "agentic"
+      ],
+      "capability_source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "google-gemini-3.5-flash-lite-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens; cache storage per 1M token-hours",
+          "input": 0.3,
+          "output": 2.5,
+          "cached_input": 0.03,
+          "cache_storage_per_million_token_hour": 1.0,
+          "batch_multiplier": 0.5
+        }
+      ]
+    },
+    {
+      "provider_id": "fireworks",
+      "provider_name": "Fireworks AI",
+      "model_id": "accounts/fireworks/models/nemotron-3-ultra-nvfp4",
+      "display_name": "NVIDIA Nemotron 3 Ultra NVFP4 (hosted by Fireworks)",
+      "context_limit": 262144,
+      "quality_tier": "flagship",
+      "quality_source": "https://fireworks.ai/models/fireworks/nemotron-3-ultra-nvfp4",
+      "quality_verified_on": "2026-12-23",
+      "supported_tasks": [
+        "code_generation",
+        "agentic",
+        "rag_qa",
+        "chat"
+      ],
+      "capability_source": "https://fireworks.ai/models/fireworks/nemotron-3-ultra-nvfp4",
+      "capability_verified_on": "2026-12-23",
+      "pricing": [
+        {
+          "version": "fireworks-nemotron-3-ultra-nvfp4-2026-12",
+          "effective_from": "2026-12-23",
+          "effective_to": null,
+          "currency": "USD",
+          "source": "https://fireworks.ai/pricing",
+          "verified_on": "2026-12-23",
+          "unit": "USD per 1M tokens",
+          "input": 0.6,
+          "output": 2.4,
+          "cached_input": 0.12
         }
       ]
     }

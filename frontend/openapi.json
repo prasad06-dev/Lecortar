@@ -5,6 +5,460 @@
     "version": "0.2.0"
   },
   "paths": {
+    "/api/v1/analytics/dashboard": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Get Dashboard Analytics",
+        "operationId": "get_dashboard_analytics_api_v1_analytics_dashboard_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 3650,
+              "minimum": 1,
+              "default": 365,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "aggregation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string",
+              "default": "month",
+              "title": "Aggregation"
+            }
+          },
+          {
+            "name": "workload_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workload Id"
+            }
+          },
+          {
+            "name": "workload_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workload Name"
+            }
+          },
+          {
+            "name": "provider_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsDashboardResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/demo": {
+      "get": {
+        "tags": [
+          "public demo"
+        ],
+        "summary": "Public Demo",
+        "operationId": "public_demo_api_v1_public_demo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicDemoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Register Account",
+        "operationId": "register_account_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/verify-email": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Verify Account",
+        "operationId": "verify_account_api_v1_auth_verify_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Login Account",
+        "operationId": "login_account_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Logout Account",
+        "operationId": "logout_account_api_v1_auth_logout_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Account Me",
+        "operationId": "account_me_api_v1_auth_me_get",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Forgot Password",
+        "operationId": "forgot_password_api_v1_auth_forgot_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Reset Account Password",
+        "operationId": "reset_account_password_api_v1_auth_reset_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -48,17 +502,45 @@
       "get": {
         "summary": "List Workloads",
         "operationId": "list_workloads_api_v1_workloads_get",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/WorkloadRead"
                   },
-                  "type": "array",
                   "title": "Response List Workloads Api V1 Workloads Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -68,15 +550,33 @@
       "post": {
         "summary": "Create Workload",
         "operationId": "create_workload_api_v1_workloads_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/WorkloadCreate"
+                "$ref": "#/components/schemas/WorkloadCreate-Input"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -115,6 +615,22 @@
               "type": "integer",
               "title": "Workload Id"
             }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
           }
         ],
         "responses": {
@@ -152,6 +668,22 @@
               "type": "integer",
               "title": "Workload Id"
             }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
           }
         ],
         "requestBody": {
@@ -159,7 +691,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/WorkloadCreate"
+                "$ref": "#/components/schemas/WorkloadCreate-Input"
               }
             }
           }
@@ -199,6 +731,684 @@
               "type": "integer",
               "title": "Workload Id"
             }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workload-groups": {
+      "post": {
+        "summary": "Create Workload Group",
+        "operationId": "create_workload_group_api_v1_workload_groups_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkloadGroupCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkloadGroupRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List Workload Groups",
+        "operationId": "list_workload_groups_api_v1_workload_groups_get",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkloadGroupRead"
+                  },
+                  "title": "Response List Workload Groups Api V1 Workload Groups Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workload-groups/{group_id}": {
+      "get": {
+        "summary": "Get Workload Group",
+        "operationId": "get_workload_group_api_v1_workload_groups__group_id__get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkloadGroupRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update Workload Group",
+        "operationId": "update_workload_group_api_v1_workload_groups__group_id__put",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkloadGroupCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkloadGroupRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Workload Group",
+        "operationId": "delete_workload_group_api_v1_workload_groups__group_id__delete",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workload-groups/{group_id}/lines": {
+      "get": {
+        "summary": "List Group Lines",
+        "operationId": "list_group_lines_api_v1_workload_groups__group_id__lines_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response List Group Lines Api V1 Workload Groups  Group Id  Lines Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add Group Line",
+        "operationId": "add_group_line_api_v1_workload_groups__group_id__lines_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkloadGroupLineCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Add Group Line Api V1 Workload Groups  Group Id  Lines Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workload-groups/{group_id}/lines/order": {
+      "put": {
+        "summary": "Reorder Group Lines",
+        "operationId": "reorder_group_lines_api_v1_workload_groups__group_id__lines_order_put",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "title": "Line Ids"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Reorder Group Lines Api V1 Workload Groups  Group Id  Lines Order Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workload-groups/{group_id}/lines/{line_id}": {
+      "get": {
+        "summary": "Get Group Line",
+        "operationId": "get_group_line_api_v1_workload_groups__group_id__lines__line_id__get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "line_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Line Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Group Line Api V1 Workload Groups  Group Id  Lines  Line Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update Group Line",
+        "operationId": "update_group_line_api_v1_workload_groups__group_id__lines__line_id__put",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "line_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Line Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkloadCreate-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Update Group Line Api V1 Workload Groups  Group Id  Lines  Line Id  Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Group Line",
+        "operationId": "delete_group_line_api_v1_workload_groups__group_id__lines__line_id__delete",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "line_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Line Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
           }
         ],
         "responses": {
@@ -222,12 +1432,30 @@
       "post": {
         "summary": "Create Estimate",
         "operationId": "create_estimate_api_v1_estimates_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/WorkloadCreate"
+                "$ref": "#/components/schemas/WorkloadCreate-Input"
               }
             }
           }
@@ -286,6 +1514,22 @@
               ],
               "title": "Workload Id"
             }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
           }
         ],
         "responses": {
@@ -329,6 +1573,22 @@
               "type": "integer",
               "title": "Workload Id"
             }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
           }
         ],
         "responses": {
@@ -338,6 +1598,104 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EstimateRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/estimates": {
+      "get": {
+        "summary": "Estimate Analytics",
+        "description": "Return dated estimate snapshots, not external provider billing data.",
+        "operationId": "estimate_analytics_api_v1_analytics_estimates_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 3650,
+              "minimum": 1,
+              "default": 90,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "workload_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workload Id"
+            }
+          },
+          {
+            "name": "provider_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EstimateAnalyticsPoint"
+                  },
+                  "title": "Response Estimate Analytics Api V1 Analytics Estimates Get"
                 }
               }
             }
@@ -367,6 +1725,22 @@
             "schema": {
               "type": "integer",
               "title": "Estimate Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
             }
           }
         ],
@@ -401,15 +1775,33 @@
         ],
         "summary": "Parse Intake",
         "operationId": "parse_intake_api_v1_intake_parse_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/IntakeParseRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -442,15 +1834,33 @@
         ],
         "summary": "Create Recommendations",
         "operationId": "create_recommendations_api_v1_recommendations_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RecommendationRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -458,7 +1868,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RecommendationResponse"
+                  "$ref": "#/components/schemas/RecommendationResponse-Output"
                 }
               }
             }
@@ -483,15 +1893,33 @@
         ],
         "summary": "Simulate Optimization",
         "operationId": "simulate_optimization_api_v1_optimizations_simulate_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/OptimizationRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -516,10 +1944,916 @@
           }
         }
       }
+    },
+    "/api/v1/organizations/workspace": {
+      "get": {
+        "tags": [
+          "organizations"
+        ],
+        "summary": "Organization Workspace",
+        "operationId": "organization_workspace_api_v1_organizations_workspace_get",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationWorkspaceRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/invitations": {
+      "post": {
+        "tags": [
+          "organizations"
+        ],
+        "summary": "Invite Member",
+        "operationId": "invite_member_api_v1_organizations_invitations_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationInvitationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationInvitationCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/invitations/accept": {
+      "post": {
+        "tags": [
+          "organizations"
+        ],
+        "summary": "Accept Member Invitation",
+        "operationId": "accept_member_invitation_api_v1_organizations_invitations_accept_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationInvitationAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/invitations/reject": {
+      "post": {
+        "tags": [
+          "organizations"
+        ],
+        "summary": "Reject Member Invitation",
+        "operationId": "reject_member_invitation_api_v1_organizations_invitations_reject_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationInvitationAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/invitations/{invitation_id}": {
+      "delete": {
+        "tags": [
+          "organizations"
+        ],
+        "summary": "Revoke Member Invitation",
+        "operationId": "revoke_member_invitation_api_v1_organizations_invitations__invitation_id__delete",
+        "parameters": [
+          {
+            "name": "invitation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Invitation Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/members/{user_id}": {
+      "patch": {
+        "tags": [
+          "organizations"
+        ],
+        "summary": "Change Member Role",
+        "operationId": "change_member_role_api_v1_organizations_members__user_id__patch",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizationRoleUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "organizations"
+        ],
+        "summary": "Remove Organization Member",
+        "operationId": "remove_organization_member_api_v1_organizations_members__user_id__delete",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports": {
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Create Report Endpoint",
+        "operationId": "create_report_endpoint_api_v1_reports_post",
+        "parameters": [
+          {
+            "name": "lecortar_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lecortar Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/reports/{token}": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Public Report Endpoint",
+        "operationId": "public_report_endpoint_api_v1_public_reports__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 40,
+              "maxLength": 128,
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/{report_id}/email": {
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Email Report Endpoint",
+        "operationId": "email_report_endpoint_api_v1_reports__report_id__email_post",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "X-Report-Management-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Report-Management-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailReportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccountRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "account_type": {
+            "type": "string",
+            "enum": [
+              "individual",
+              "business"
+            ],
+            "title": "Account Type"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
+          },
+          "organization_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Name"
+          },
+          "organization_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "admin",
+                  "member"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Role"
+          },
+          "email_verified": {
+            "type": "boolean",
+            "title": "Email Verified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "account_type",
+          "organization_id",
+          "organization_name",
+          "email_verified"
+        ],
+        "title": "AccountRead"
+      },
+      "AnalyticsDashboardResponse": {
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Aggregation"
+          },
+          "snapshot_count": {
+            "type": "integer",
+            "title": "Snapshot Count"
+          },
+          "baseline_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Baseline Monthly Usd"
+          },
+          "optimized_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Optimized Monthly Usd"
+          },
+          "monthly_savings_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Monthly Savings Usd"
+          },
+          "annual_savings_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Annual Savings Usd"
+          },
+          "provider_distribution": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsSlice"
+            },
+            "type": "array",
+            "title": "Provider Distribution"
+          },
+          "model_distribution": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsSlice"
+            },
+            "type": "array",
+            "title": "Model Distribution"
+          },
+          "workload_distribution": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsSlice"
+            },
+            "type": "array",
+            "title": "Workload Distribution"
+          },
+          "trend": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsTrendPoint"
+            },
+            "type": "array",
+            "title": "Trend"
+          },
+          "snapshots": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsSnapshot"
+            },
+            "type": "array",
+            "title": "Snapshots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_start",
+          "period_end",
+          "aggregation",
+          "snapshot_count",
+          "baseline_monthly_usd",
+          "optimized_monthly_usd",
+          "monthly_savings_usd",
+          "annual_savings_usd",
+          "provider_distribution",
+          "model_distribution",
+          "workload_distribution",
+          "trend",
+          "snapshots"
+        ],
+        "title": "AnalyticsDashboardResponse"
+      },
+      "AnalyticsSlice": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "baseline_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Baseline Monthly Usd"
+          },
+          "optimized_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Optimized Monthly Usd"
+          },
+          "monthly_savings_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Monthly Savings Usd"
+          },
+          "share_percentage": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Share Percentage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "baseline_monthly_usd",
+          "optimized_monthly_usd",
+          "monthly_savings_usd",
+          "share_percentage"
+        ],
+        "title": "AnalyticsSlice"
+      },
+      "AnalyticsSnapshot": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "workload_key": {
+            "type": "string",
+            "title": "Workload Key"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "estimate",
+              "report"
+            ],
+            "title": "Source"
+          },
+          "workload_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workload Id"
+          },
+          "workload_name": {
+            "type": "string",
+            "title": "Workload Name"
+          },
+          "provider_id": {
+            "type": "string",
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "baseline_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Baseline Monthly Usd"
+          },
+          "optimized_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Optimized Monthly Usd"
+          },
+          "monthly_savings_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Monthly Savings Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "workload_key",
+          "created_at",
+          "source",
+          "workload_name",
+          "provider_id",
+          "model_id",
+          "baseline_monthly_usd",
+          "optimized_monthly_usd",
+          "monthly_savings_usd"
+        ],
+        "title": "AnalyticsSnapshot"
+      },
+      "AnalyticsTrendPoint": {
+        "properties": {
+          "bucket_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Bucket Start"
+          },
+          "baseline_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Baseline Monthly Usd"
+          },
+          "optimized_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Optimized Monthly Usd"
+          },
+          "monthly_savings_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Monthly Savings Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bucket_start",
+          "baseline_monthly_usd",
+          "optimized_monthly_usd",
+          "monthly_savings_usd"
+        ],
+        "title": "AnalyticsTrendPoint"
+      },
+      "AuthMessage": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "email_delivery_configured": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Delivery Configured"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "AuthMessage"
+      },
       "BatchScenario": {
         "properties": {
           "enabled": {
@@ -637,6 +2971,80 @@
             "type": "integer",
             "title": "Context Limit"
           },
+          "quality_tier": {
+            "type": "string",
+            "enum": [
+              "flagship",
+              "mid_tier",
+              "smallest",
+              "unclassified"
+            ],
+            "title": "Quality Tier"
+          },
+          "quality_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Source"
+          },
+          "quality_verified_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Verified On"
+          },
+          "supported_tasks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Tasks"
+          },
+          "capability_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capability Source"
+          },
+          "capability_verified_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capability Verified On"
+          },
+          "availability_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Note"
+          },
           "pricing": {
             "items": {
               "$ref": "#/components/schemas/CatalogPrice"
@@ -652,6 +3060,7 @@
           "model_id",
           "display_name",
           "context_limit",
+          "quality_tier",
           "pricing"
         ],
         "title": "CatalogModel"
@@ -686,6 +3095,11 @@
           "source": {
             "type": "string",
             "title": "Source"
+          },
+          "verified_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Verified On"
           },
           "unit": {
             "type": "string",
@@ -963,6 +3377,7 @@
           "effective_to",
           "currency",
           "source",
+          "verified_on",
           "unit"
         ],
         "title": "CatalogPrice"
@@ -987,6 +3402,22 @@
           "models"
         ],
         "title": "CatalogRead"
+      },
+      "ChallengeRequest": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "ChallengeRequest"
       },
       "CostSummary": {
         "properties": {
@@ -1015,6 +3446,111 @@
           "pricing_versions"
         ],
         "title": "CostSummary"
+      },
+      "EmailReportRequest": {
+        "properties": {
+          "public_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 20,
+            "title": "Public Url"
+          },
+          "recipient": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "public_url"
+        ],
+        "title": "EmailReportRequest"
+      },
+      "EmailReportResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "EmailReportResponse"
+      },
+      "EstimateAnalyticsPoint": {
+        "properties": {
+          "estimate_id": {
+            "type": "integer",
+            "title": "Estimate Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "workload_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workload Id"
+          },
+          "workload_name": {
+            "type": "string",
+            "title": "Workload Name"
+          },
+          "provider_id": {
+            "type": "string",
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "estimated_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Estimated Monthly Usd"
+          },
+          "estimated_annual_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Estimated Annual Usd"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD",
+            "title": "Currency",
+            "default": "USD"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimate_id",
+          "created_at",
+          "workload_id",
+          "workload_name",
+          "provider_id",
+          "model_id",
+          "estimated_monthly_usd",
+          "estimated_annual_usd"
+        ],
+        "title": "EstimateAnalyticsPoint"
       },
       "EstimateRead": {
         "properties": {
@@ -1100,6 +3636,21 @@
           "pricing_snapshot"
         ],
         "title": "EstimateRead"
+      },
+      "ForgotPasswordRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "ForgotPasswordRequest"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1199,6 +3750,44 @@
               }
             ],
             "title": "Workload Type"
+          },
+          "task_type": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "classification_extraction",
+              "summarisation",
+              "code_generation",
+              "rag_qa",
+              "agentic"
+            ],
+            "title": "Task Type",
+            "default": "chat"
+          },
+          "quality_requirement": {
+            "type": "string",
+            "enum": [
+              "frontier",
+              "good_enough",
+              "cheapest"
+            ],
+            "title": "Quality Requirement",
+            "default": "good_enough"
+          },
+          "repeated_prefix_percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Repeated Prefix Percentage",
+            "default": "0"
           },
           "monthly_requests": {
             "anyOf": [
@@ -1390,6 +3979,35 @@
             ],
             "title": "Workload Type"
           },
+          "task_type": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "classification_extraction",
+              "summarisation",
+              "code_generation",
+              "rag_qa",
+              "agentic"
+            ],
+            "title": "Task Type",
+            "default": "chat"
+          },
+          "quality_requirement": {
+            "type": "string",
+            "enum": [
+              "frontier",
+              "good_enough",
+              "cheapest"
+            ],
+            "title": "Quality Requirement",
+            "default": "good_enough"
+          },
+          "repeated_prefix_percentage": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Repeated Prefix Percentage",
+            "default": "0"
+          },
           "monthly_requests": {
             "anyOf": [
               {
@@ -1572,7 +4190,226 @@
         ],
         "title": "IntakeParseResponse"
       },
-      "ModelRecommendation": {
+      "LeadCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "spend_band": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "under_50",
+                  "50_500",
+                  "500_1000",
+                  "1000_5000",
+                  "over_5000",
+                  "prefer_not_to_say"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spend Band"
+          },
+          "price_drop_signup": {
+            "type": "boolean",
+            "title": "Price Drop Signup",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "email"
+        ],
+        "title": "LeadCreate"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest"
+      },
+      "MeterlineScenario": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "eligible_capacity_percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Eligible Capacity Percentage",
+            "default": "100"
+          }
+        },
+        "type": "object",
+        "title": "MeterlineScenario"
+      },
+      "ModelRecommendation-Input": {
+        "properties": {
+          "provider_id": {
+            "type": "string",
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "pricing_version": {
+            "type": "string",
+            "title": "Pricing Version"
+          },
+          "monthly_total_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Monthly Total Usd"
+          },
+          "annual_total_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Annual Total Usd"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "reasoning": {
+            "type": "string",
+            "title": "Reasoning",
+            "default": ""
+          },
+          "compatible_pricing_features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Compatible Pricing Features"
+          },
+          "capability_matches": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Capability Matches"
+          },
+          "trade_offs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Trade Offs"
+          },
+          "ranking": {
+            "type": "integer",
+            "title": "Ranking",
+            "default": 0
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider_id",
+          "model_id",
+          "display_name",
+          "pricing_version",
+          "monthly_total_usd",
+          "annual_total_usd",
+          "explanation",
+          "compatible_pricing_features",
+          "limitations"
+        ],
+        "title": "ModelRecommendation"
+      },
+      "ModelRecommendation-Output": {
         "properties": {
           "provider_id": {
             "type": "string",
@@ -1660,13 +4497,32 @@
       "OptimizationRequest": {
         "properties": {
           "workload": {
-            "$ref": "#/components/schemas/WorkloadCreate"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadCreate-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workload_lines": {
+            "items": {
+              "$ref": "#/components/schemas/WorkloadCreate-Input"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 0,
+            "title": "Workload Lines"
           },
           "caching": {
             "$ref": "#/components/schemas/CacheScenario"
           },
           "batch": {
             "$ref": "#/components/schemas/BatchScenario"
+          },
+          "meterline": {
+            "$ref": "#/components/schemas/MeterlineScenario"
           },
           "routes": {
             "items": {
@@ -1678,9 +4534,6 @@
           }
         },
         "type": "object",
-        "required": [
-          "workload"
-        ],
         "title": "OptimizationRequest"
       },
       "OptimizationResponse": {
@@ -1708,9 +4561,22 @@
           "combined": {
             "$ref": "#/components/schemas/OptimizationVariant"
           },
+          "meterline": {
+            "$ref": "#/components/schemas/OptimizationVariant"
+          },
+          "combined_with_meterline": {
+            "$ref": "#/components/schemas/OptimizationVariant"
+          },
           "capability_evidence": {
             "type": "string",
             "title": "Capability Evidence"
+          },
+          "workload_results": {
+            "items": {
+              "$ref": "#/components/schemas/WorkloadOptimizationResult"
+            },
+            "type": "array",
+            "title": "Workload Results"
           }
         },
         "type": "object",
@@ -1722,7 +4588,10 @@
           "batch_processing",
           "model_routing",
           "combined",
-          "capability_evidence"
+          "meterline",
+          "combined_with_meterline",
+          "capability_evidence",
+          "workload_results"
         ],
         "title": "OptimizationResponse"
       },
@@ -1819,6 +4688,54 @@
             },
             "type": "array",
             "title": "Exclusions"
+          },
+          "eligible_capacity_percentage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible Capacity Percentage"
+          },
+          "eligible_capacity_cost_monthly_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible Capacity Cost Monthly Usd"
+          },
+          "capacity_discount_percentage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity Discount Percentage"
+          },
+          "capacity_discount_monthly_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity Discount Monthly Usd"
           }
         },
         "type": "object",
@@ -1826,6 +4743,270 @@
           "available"
         ],
         "title": "OptimizationVariant"
+      },
+      "OrganizationInvitationAction": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "OrganizationInvitationAction"
+      },
+      "OrganizationInvitationCreate": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role",
+            "default": "member"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "OrganizationInvitationCreate"
+      },
+      "OrganizationInvitationCreated": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "email_delivery_configured": {
+            "type": "boolean",
+            "title": "Email Delivery Configured"
+          },
+          "invitation_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invitation Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "role",
+          "expires_at",
+          "email_delivery_configured"
+        ],
+        "title": "OrganizationInvitationCreated"
+      },
+      "OrganizationInvitationRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "expired"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "role",
+          "expires_at",
+          "status"
+        ],
+        "title": "OrganizationInvitationRead"
+      },
+      "OrganizationMemberRead": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "member"
+            ],
+            "title": "Role"
+          },
+          "joined_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Joined At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "email",
+          "role",
+          "joined_at"
+        ],
+        "title": "OrganizationMemberRead"
+      },
+      "OrganizationMessage": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "OrganizationMessage"
+      },
+      "OrganizationRoleUpdate": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "OrganizationRoleUpdate"
+      },
+      "OrganizationWorkspaceRead": {
+        "properties": {
+          "organization_id": {
+            "type": "integer",
+            "title": "Organization Id"
+          },
+          "organization_name": {
+            "type": "string",
+            "title": "Organization Name"
+          },
+          "current_role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "member"
+            ],
+            "title": "Current Role"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizationMemberRead"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "invitations": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizationInvitationRead"
+            },
+            "type": "array",
+            "title": "Invitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "organization_id",
+          "organization_name",
+          "current_role",
+          "members",
+          "invitations"
+        ],
+        "title": "OrganizationWorkspaceRead"
+      },
+      "PasswordResetRequest": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Token"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 12,
+            "title": "New Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token",
+          "new_password"
+        ],
+        "title": "PasswordResetRequest"
       },
       "PriceLine": {
         "properties": {
@@ -1925,6 +5106,77 @@
         ],
         "title": "PricingSnapshot"
       },
+      "PublicDemoResponse": {
+        "properties": {
+          "illustrative": {
+            "type": "boolean",
+            "title": "Illustrative"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          },
+          "catalog_version": {
+            "type": "string",
+            "title": "Catalog Version"
+          },
+          "workload": {
+            "$ref": "#/components/schemas/WorkloadInput"
+          },
+          "baseline_monthly_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Baseline Monthly Usd"
+          },
+          "baseline_annual_usd": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Baseline Annual Usd"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/ModelRecommendation-Output"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "illustrative",
+          "notice",
+          "catalog_version",
+          "workload",
+          "baseline_monthly_usd",
+          "baseline_annual_usd",
+          "recommendations"
+        ],
+        "title": "PublicDemoResponse"
+      },
+      "PublicReport": {
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ReportDocument"
+          }
+        },
+        "type": "object",
+        "required": [
+          "created_at",
+          "expires_at",
+          "report"
+        ],
+        "title": "PublicReport"
+      },
       "RecommendationRequest": {
         "properties": {
           "workload": {
@@ -1937,7 +5189,7 @@
         ],
         "title": "RecommendationRequest"
       },
-      "RecommendationResponse": {
+      "RecommendationResponse-Input": {
         "properties": {
           "missing_fields": {
             "items": {
@@ -1955,7 +5207,7 @@
           },
           "recommendations": {
             "items": {
-              "$ref": "#/components/schemas/ModelRecommendation"
+              "$ref": "#/components/schemas/ModelRecommendation-Input"
             },
             "type": "array",
             "title": "Recommendations"
@@ -1984,6 +5236,20 @@
             "type": "string",
             "title": "Reasoning Notice",
             "default": ""
+          },
+          "eligibility_status": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "no_eligible_downgrade"
+            ],
+            "title": "Eligibility Status",
+            "default": "eligible"
+          },
+          "eligibility_notice": {
+            "type": "string",
+            "title": "Eligibility Notice",
+            "default": ""
           }
         },
         "type": "object",
@@ -1995,6 +5261,276 @@
           "capability_evidence"
         ],
         "title": "RecommendationResponse"
+      },
+      "RecommendationResponse-Output": {
+        "properties": {
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "clarification_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Clarification Questions"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/ModelRecommendation-Output"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "excluded_models": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Models"
+          },
+          "capability_evidence": {
+            "type": "string",
+            "title": "Capability Evidence"
+          },
+          "reasoning_mode": {
+            "type": "string",
+            "enum": [
+              "openrouter",
+              "deterministic_fallback"
+            ],
+            "title": "Reasoning Mode",
+            "default": "deterministic_fallback"
+          },
+          "reasoning_notice": {
+            "type": "string",
+            "title": "Reasoning Notice",
+            "default": ""
+          },
+          "eligibility_status": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "no_eligible_downgrade"
+            ],
+            "title": "Eligibility Status",
+            "default": "eligible"
+          },
+          "eligibility_notice": {
+            "type": "string",
+            "title": "Eligibility Notice",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "missing_fields",
+          "clarification_questions",
+          "recommendations",
+          "excluded_models",
+          "capability_evidence"
+        ],
+        "title": "RecommendationResponse"
+      },
+      "RegisterRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 12,
+            "title": "Password"
+          },
+          "account_type": {
+            "type": "string",
+            "enum": [
+              "individual",
+              "business"
+            ],
+            "title": "Account Type"
+          },
+          "organization_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "account_type"
+        ],
+        "title": "RegisterRequest"
+      },
+      "ReportCreate": {
+        "properties": {
+          "workload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadCreate-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recommendation_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntakeDraft-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recommendations": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationResponse-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "optimization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptimizationRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workload_group_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workload Group Id"
+          },
+          "lead": {
+            "$ref": "#/components/schemas/LeadCreate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lead"
+        ],
+        "title": "ReportCreate"
+      },
+      "ReportCreated": {
+        "properties": {
+          "report_id": {
+            "type": "integer",
+            "title": "Report Id"
+          },
+          "public_url": {
+            "type": "string",
+            "title": "Public Url"
+          },
+          "management_token": {
+            "type": "string",
+            "title": "Management Token"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ReportDocument"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_id",
+          "public_url",
+          "management_token",
+          "expires_at",
+          "report"
+        ],
+        "title": "ReportCreated"
+      },
+      "ReportDocument": {
+        "properties": {
+          "workload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadCreate-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recommendations": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationResponse-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "optimization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptimizationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workload_group_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workload Group Id"
+          },
+          "workload_lines": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Workload Lines"
+          }
+        },
+        "type": "object",
+        "title": "ReportDocument"
       },
       "RouteAllocation": {
         "properties": {
@@ -2073,7 +5609,7 @@
         ],
         "title": "ValidationError"
       },
-      "WorkloadCreate": {
+      "WorkloadCreate-Input": {
         "properties": {
           "name": {
             "type": "string",
@@ -2184,6 +5720,44 @@
               }
             ],
             "title": "Average Cache Storage Hours"
+          },
+          "task_type": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "classification_extraction",
+              "summarisation",
+              "code_generation",
+              "rag_qa",
+              "agentic"
+            ],
+            "title": "Task Type",
+            "default": "chat"
+          },
+          "quality_requirement": {
+            "type": "string",
+            "enum": [
+              "frontier",
+              "good_enough",
+              "cheapest"
+            ],
+            "title": "Quality Requirement",
+            "default": "good_enough"
+          },
+          "repeated_prefix_percentage": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Repeated Prefix Percentage",
+            "default": "0"
           }
         },
         "additionalProperties": false,
@@ -2197,6 +5771,578 @@
           "avg_output_tokens"
         ],
         "title": "WorkloadCreate"
+      },
+      "WorkloadCreate-Output": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "provider_id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Model Id"
+          },
+          "monthly_requests": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Monthly Requests"
+          },
+          "avg_input_tokens": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Avg Input Tokens"
+          },
+          "avg_output_tokens": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Avg Output Tokens"
+          },
+          "cached_input_tokens_per_request": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Cached Input Tokens Per Request",
+            "default": 0
+          },
+          "cache_write_tokens_per_request": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Cache Write Tokens Per Request",
+            "default": 0
+          },
+          "cache_write_ttl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Ttl"
+          },
+          "batch_request_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Request Percentage"
+          },
+          "peak_request_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Request Percentage"
+          },
+          "average_cache_storage_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Cache Storage Hours"
+          },
+          "task_type": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "classification_extraction",
+              "summarisation",
+              "code_generation",
+              "rag_qa",
+              "agentic"
+            ],
+            "title": "Task Type",
+            "default": "chat"
+          },
+          "quality_requirement": {
+            "type": "string",
+            "enum": [
+              "frontier",
+              "good_enough",
+              "cheapest"
+            ],
+            "title": "Quality Requirement",
+            "default": "good_enough"
+          },
+          "repeated_prefix_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeated Prefix Percentage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "provider_id",
+          "model_id",
+          "monthly_requests",
+          "avg_input_tokens",
+          "avg_output_tokens"
+        ],
+        "title": "WorkloadCreate"
+      },
+      "WorkloadGroupCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/WorkloadCreate-Input"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 2,
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "lines"
+        ],
+        "title": "WorkloadGroupCreate"
+      },
+      "WorkloadGroupLineCreate": {
+        "properties": {
+          "workload": {
+            "$ref": "#/components/schemas/WorkloadCreate-Input"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 49.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workload"
+        ],
+        "title": "WorkloadGroupLineCreate"
+      },
+      "WorkloadGroupLineRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "provider_id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Model Id"
+          },
+          "monthly_requests": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Monthly Requests"
+          },
+          "avg_input_tokens": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Avg Input Tokens"
+          },
+          "avg_output_tokens": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Avg Output Tokens"
+          },
+          "cached_input_tokens_per_request": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Cached Input Tokens Per Request",
+            "default": 0
+          },
+          "cache_write_tokens_per_request": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Cache Write Tokens Per Request",
+            "default": 0
+          },
+          "cache_write_ttl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Ttl"
+          },
+          "batch_request_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Request Percentage"
+          },
+          "peak_request_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Request Percentage"
+          },
+          "average_cache_storage_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Cache Storage Hours"
+          },
+          "task_type": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "classification_extraction",
+              "summarisation",
+              "code_generation",
+              "rag_qa",
+              "agentic"
+            ],
+            "title": "Task Type",
+            "default": "chat"
+          },
+          "quality_requirement": {
+            "type": "string",
+            "enum": [
+              "frontier",
+              "good_enough",
+              "cheapest"
+            ],
+            "title": "Quality Requirement",
+            "default": "good_enough"
+          },
+          "repeated_prefix_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeated Prefix Percentage"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "provider_id",
+          "model_id",
+          "monthly_requests",
+          "avg_input_tokens",
+          "avg_output_tokens",
+          "id",
+          "position"
+        ],
+        "title": "WorkloadGroupLineRead"
+      },
+      "WorkloadGroupRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/WorkloadGroupLineRead"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "lines"
+        ],
+        "title": "WorkloadGroupRead"
+      },
+      "WorkloadInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "provider_id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Provider Id"
+          },
+          "model_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Model Id"
+          },
+          "monthly_requests": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Monthly Requests"
+          },
+          "avg_input_tokens": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Avg Input Tokens"
+          },
+          "avg_output_tokens": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Avg Output Tokens"
+          },
+          "cached_input_tokens_per_request": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Cached Input Tokens Per Request",
+            "default": 0
+          },
+          "cache_write_tokens_per_request": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Cache Write Tokens Per Request",
+            "default": 0
+          },
+          "cache_write_ttl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Ttl"
+          },
+          "batch_request_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Request Percentage"
+          },
+          "peak_request_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Request Percentage"
+          },
+          "average_cache_storage_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Cache Storage Hours"
+          },
+          "task_type": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "classification_extraction",
+              "summarisation",
+              "code_generation",
+              "rag_qa",
+              "agentic"
+            ],
+            "title": "Task Type",
+            "default": "chat"
+          },
+          "quality_requirement": {
+            "type": "string",
+            "enum": [
+              "frontier",
+              "good_enough",
+              "cheapest"
+            ],
+            "title": "Quality Requirement",
+            "default": "good_enough"
+          },
+          "repeated_prefix_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeated Prefix Percentage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "provider_id",
+          "model_id",
+          "monthly_requests",
+          "avg_input_tokens",
+          "avg_output_tokens"
+        ],
+        "title": "WorkloadInput"
+      },
+      "WorkloadOptimizationResult": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/CostSummary"
+          },
+          "combined": {
+            "$ref": "#/components/schemas/OptimizationVariant"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "baseline",
+          "combined"
+        ],
+        "title": "WorkloadOptimizationResult"
       },
       "WorkloadRead": {
         "properties": {
@@ -2262,16 +6408,26 @@
             "title": "Cache Write Ttl"
           },
           "batch_request_percentage": {
-            "type": "string",
-            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-            "title": "Batch Request Percentage",
-            "default": "0"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Request Percentage"
           },
           "peak_request_percentage": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                "type": "integer"
+              },
+              {
+                "type": "number"
               },
               {
                 "type": "null"
@@ -2282,14 +6438,53 @@
           "average_cache_storage_hours": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                "type": "integer"
+              },
+              {
+                "type": "number"
               },
               {
                 "type": "null"
               }
             ],
             "title": "Average Cache Storage Hours"
+          },
+          "task_type": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "classification_extraction",
+              "summarisation",
+              "code_generation",
+              "rag_qa",
+              "agentic"
+            ],
+            "title": "Task Type",
+            "default": "chat"
+          },
+          "quality_requirement": {
+            "type": "string",
+            "enum": [
+              "frontier",
+              "good_enough",
+              "cheapest"
+            ],
+            "title": "Quality Requirement",
+            "default": "good_enough"
+          },
+          "repeated_prefix_percentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeated Prefix Percentage"
           },
           "id": {
             "type": "integer",

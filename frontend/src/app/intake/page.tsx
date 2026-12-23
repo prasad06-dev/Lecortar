@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { WorkspaceGate } from "@/components/auth/workspace-gate";
+import { useEffect, useState } from "react";
 
+import { ResultsDashboard } from "@/components/dashboard/results-dashboard";
+import { WorkloadGroupManager } from "@/components/dashboard/workload-group-manager";
 import {
   getRecommendations,
   parseIntake,
@@ -10,6 +13,7 @@ import {
   type IntakeDraft,
   type IntakeParseResponse,
   type OptimizationResponse,
+  type OptimizationRequest,
   type RecommendationResponse,
 } from "@/lib/api-client";
 
@@ -26,12 +30,25 @@ const fields: { name: keyof IntakeDraft; label: string }[] = [
   { name: "average_cache_storage_hours", label: "Average cache storage hours" },
   { name: "batch_request_percentage", label: "Batch request percentage" },
   { name: "peak_request_percentage", label: "Peak request percentage (DeepSeek)" },
+  { name: "repeated_prefix_percentage", label: "Repeated prefix percentage" },
+  { name: "task_type", label: "Task type" },
+  { name: "quality_requirement", label: "Quality requirement" },
 ];
 
+const DRAFT_KEY = "lecortar:intake:v1";
+
 export default function IntakePage() {
+  return <WorkspaceGate><IntakeContent /></WorkspaceGate>;
+}
+
+function IntakeContent() {
   const [description, setDescription] = useState("");
   const [parsed, setParsed] = useState<IntakeParseResponse>();
-  const [draft, setDraft] = useState<IntakeDraft>({});
+  const [draft, setDraft] = useState<IntakeDraft>({
+    task_type: "chat",
+    quality_requirement: "good_enough",
+    repeated_prefix_percentage: "0",
+  });
   const [result, setResult] = useState<RecommendationResponse>();
   const [baselineKey, setBaselineKey] = useState("");
   const [alternativeKey, setAlternativeKey] = useState("");
@@ -43,9 +60,41 @@ export default function IntakePage() {
   const [batchEnabled, setBatchEnabled] = useState(false);
   const [batchPercent, setBatchPercent] = useState(50);
   const [optimization, setOptimization] = useState<OptimizationResponse>();
+  const [optimizationRequest, setOptimizationRequest] = useState<OptimizationRequest>();
   const [alternativeComparison, setAlternativeComparison] = useState<OptimizationResponse>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(DRAFT_KEY);
+      if (!saved) return;
+      const value: unknown = JSON.parse(saved);
+      if (typeof value !== "object" || value === null || !("version" in value) || value.version !== 1) {
+        localStorage.removeItem(DRAFT_KEY);
+        return;
+      }
+      const state = value as { description?: unknown; draft?: unknown; parsed?: unknown };
+      if (typeof state.description === "string" && typeof state.draft === "object" && state.draft !== null) {
+        const handle = window.setTimeout(() => {
+          setDescription(state.description as string);
+          setDraft(state.draft as IntakeDraft);
+          if (typeof state.parsed === "object" && state.parsed !== null) setParsed(state.parsed as IntakeParseResponse);
+        }, 0);
+        return () => window.clearTimeout(handle);
+      }
+    } catch {
+      localStorage.removeItem(DRAFT_KEY);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, description, draft, parsed }));
+    } catch {
+      // Storage can be unavailable or full; intake remains usable in memory.
+    }
+  }, [description, draft, parsed]);
 
   async function extract() {
     setError("");
@@ -68,6 +117,7 @@ export default function IntakePage() {
     try {
       setResult(await getRecommendations(draft));
       setOptimization(undefined);
+      setOptimizationRequest(undefined);
       setAlternativeComparison(undefined);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not recommend models");
@@ -84,7 +134,7 @@ export default function IntakePage() {
     setError("");
     setBusy(true);
     try {
-      const payload = {
+      const payload: OptimizationRequest = {
         workload: {
           name: draft.name ?? draft.application_purpose ?? "Intake simulation",
           provider_id: baselineItem.provider_id,
@@ -95,15 +145,20 @@ export default function IntakePage() {
           cached_input_tokens_per_request: draft.cached_input_tokens_per_request ?? 0,
           cache_write_tokens_per_request: draft.cache_write_tokens_per_request ?? 0,
           cache_write_ttl: draft.cache_write_ttl ?? null,
-          batch_request_percentage: 0,
+          batch_request_percentage: draft.batch_request_percentage ?? 0,
           peak_request_percentage: draft.peak_request_percentage ?? null,
           average_cache_storage_hours: draft.average_cache_storage_hours ?? null,
+          task_type: draft.task_type ?? "chat",
+          quality_requirement: draft.quality_requirement ?? "good_enough",
+          repeated_prefix_percentage: draft.repeated_prefix_percentage ?? 0,
         },
         caching: { enabled: cacheEnabled, eligible_input_percentage: cacheEligible, cache_hit_rate: cacheHitRate, cache_write_ttl: cacheTtl, average_cache_storage_hours: draft.average_cache_storage_hours ?? null },
         batch: { enabled: batchEnabled, batch_request_percentage: batchPercent },
+        meterline: { enabled: true, eligible_capacity_percentage: 100 },
         routes: routeItem ? [{ provider_id: routeItem.provider_id, model_id: routeItem.model_id, traffic_percentage: routePercent }] : [],
       };
       setOptimization(await simulateOptimization(payload));
+      setOptimizationRequest(payload);
       setAlternativeComparison(routeItem ? await simulateOptimization({
         ...payload,
         routes: [{ provider_id: routeItem.provider_id, model_id: routeItem.model_id, traffic_percentage: 100 }],
@@ -116,9 +171,11 @@ export default function IntakePage() {
   }
 
   function update(name: keyof IntakeDraft, value: string) {
-    const isNumeric = name !== "name" && name !== "application_purpose" && name !== "workload_type" && name !== "provider_id" && name !== "model_id" && name !== "cache_write_ttl";
+    const isNumeric = name !== "name" && name !== "application_purpose" && name !== "workload_type" && name !== "provider_id" && name !== "model_id" && name !== "cache_write_ttl" && name !== "task_type" && name !== "quality_requirement";
     setDraft({ ...draft, [name]: value === "" ? null : isNumeric ? Number(value) : value });
     setResult(undefined);
+    setOptimization(undefined);
+    setOptimizationRequest(undefined);
   }
 
   return (
@@ -141,17 +198,24 @@ export default function IntakePage() {
         <h2 className="text-lg font-semibold">Review extracted details</h2>
         <p className="mt-1 text-sm text-muted-foreground">{parsed.notice}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {fields.map(({ name, label }) => <label key={name} className="grid gap-1 text-sm">{label}<input type={name === "name" || name === "application_purpose" || name === "workload_type" || name === "cache_write_ttl" ? "text" : "number"} min={name === "name" || name === "application_purpose" || name === "workload_type" || name === "cache_write_ttl" ? undefined : "0"} max={name.includes("percentage") ? "100" : undefined} value={draft[name] == null ? "" : String(draft[name])} onChange={(event) => update(name, event.target.value)} className="rounded-md border bg-background p-2" /></label>)}
+          {fields.map(({ name, label }) => <label key={name} className="grid gap-1 text-sm">{label}{name === "task_type" ? <select value={draft.task_type ?? "chat"} onChange={(event) => update(name, event.target.value)} className="rounded-md border bg-background p-2"><option value="chat">Chat</option><option value="classification_extraction">Classification / extraction</option><option value="summarisation">Summarisation</option><option value="code_generation">Code generation</option><option value="rag_qa">RAG / Q&amp;A</option><option value="agentic">Agentic / multi-step</option></select> : name === "quality_requirement" ? <select value={draft.quality_requirement ?? "good_enough"} onChange={(event) => update(name, event.target.value)} className="rounded-md border bg-background p-2"><option value="frontier">Frontier</option><option value="good_enough">Good enough</option><option value="cheapest">Cheapest</option></select> : <input type={name === "name" || name === "application_purpose" || name === "workload_type" || name === "cache_write_ttl" ? "text" : "number"} min={name === "name" || name === "application_purpose" || name === "workload_type" || name === "cache_write_ttl" ? undefined : "0"} max={name.includes("percentage") ? "100" : undefined} value={draft[name] == null ? "" : String(draft[name])} onChange={(event) => update(name, event.target.value)} className="rounded-md border bg-background p-2" />}</label>)}
         </div>
         {parsed.clarification_questions.length > 0 && <div className="mt-4 rounded-lg bg-muted p-3 text-sm"><p className="font-medium">Still needed</p><ul className="mt-1 list-inside list-disc">{parsed.clarification_questions.map((question) => <li key={question}>{question}</li>)}</ul></div>}
         {parsed.validation_issues.length > 0 && <ul className="mt-3 list-inside list-disc text-sm text-destructive">{parsed.validation_issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
         <button type="button" disabled={busy} onClick={() => void recommend()} className="mt-4 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-60">Compare compatible models</button>
       </section>}
+      {result && optimization && optimizationRequest && <ResultsDashboard
+        workload={optimizationRequest.workload!}
+        recommendationInput={draft}
+        recommendations={result}
+        optimizationRequest={optimizationRequest}
+        optimization={optimization}
+      />}
 
       {result && <section className="mt-7 rounded-xl border bg-card p-5">
         <h2 className="text-lg font-semibold">Model recommendations</h2>
         <p className="mt-1 text-sm font-medium" role="status">
-          {result.reasoning_mode === "openrouter" ? "AI-ranked by OpenRouter" : "Deterministic fallback"}
+          {result.reasoning_mode === "openrouter" ? "LLM-assisted intake; deterministic model ranking" : "Deterministic model ranking"}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">{result.reasoning_notice}</p>
         <p className="mt-1 text-sm text-muted-foreground">{result.capability_evidence}</p>
@@ -181,7 +245,7 @@ export default function IntakePage() {
             <label className="grid gap-1 text-sm">Batch request percentage<input type="number" min="0" max="100" value={batchPercent} onChange={(event) => setBatchPercent(Number(event.target.value))} className="rounded-md border bg-background p-2" /></label>
             {alternativeKey && <label className="grid gap-1 text-sm">Traffic routed to alternative (%)<input type="number" min="1" max="100" value={routePercent} onChange={(event) => setRoutePercent(Number(event.target.value))} className="rounded-md border bg-background p-2" /></label>}
           </div>}
-          <button type="button" disabled={busy || !baselineKey || result.missing_fields.length > 0} onClick={() => void optimize()} className="mt-4 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-60">Evaluate optimization scenarios</button>
+          <button type="button" disabled={busy || !baselineKey || result.missing_fields.length > 0} onClick={() => void optimize()} className="mt-4 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-60">{busy ? "Calculating scenarios…" : "Evaluate optimization scenarios"}</button>
           {optimization && <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <p className="rounded-lg border p-3 text-sm"><strong>Baseline</strong><br />${optimization.baseline.monthly_total_usd}/month · ${optimization.baseline.annual_total_usd}/year</p>
             {alternativeComparison?.model_routing.available && <p className="rounded-lg border p-3 text-sm"><strong>Selected alternative at 100% traffic</strong><br />${alternativeComparison.model_routing.monthly_total_usd}/month · ${alternativeComparison.model_routing.annual_total_usd}/year<br />Difference ${alternativeComparison.model_routing.monthly_savings_usd}/month · ${alternativeComparison.model_routing.annual_savings_usd}/year ({alternativeComparison.model_routing.savings_percentage ?? "—"}%)</p>}
@@ -193,6 +257,7 @@ export default function IntakePage() {
           </div>}
         </div>}
       </section>}
+      <WorkloadGroupManager />
     </main>
   );
 }

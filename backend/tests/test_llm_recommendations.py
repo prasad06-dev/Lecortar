@@ -5,12 +5,13 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from app.core.config import Settings
 from app.llm.client import OpenRouterClient, OpenRouterError
 from app.llm.config import OpenRouterConfig
 from app.llm.schemas import IntakeExtractionResponse, RankingResponse
 from app.llm.service import enrich_recommendations
 from app.schemas.intake import IntakeDraft
-from app.services.recommendations import recommend_deterministic
+from app.services.recommendations import recommend, recommend_deterministic
 
 
 def config(**overrides):
@@ -104,6 +105,18 @@ def test_disabled_or_unconfigured_provider_uses_deterministic_recommendations():
     assert "unavailable or invalid" in no_model.reasoning_notice
 
 
+def test_recommendation_decision_never_calls_llm(monkeypatch):
+    def reject(*_args, **_kwargs):
+        raise AssertionError("Recommendation decision must remain deterministic")
+
+    monkeypatch.setattr("app.llm.client.OpenRouterClient.rank", reject)
+    result = recommend(draft())
+    assert result.reasoning_mode == "deterministic_fallback"
+    assert [item.monthly_total_usd for item in result.recommendations] == sorted(
+        item.monthly_total_usd for item in result.recommendations
+    )
+
+
 def test_openrouter_client_sends_strict_schema_and_validates_structured_response(monkeypatch):
     def post(url, **kwargs):
         assert url.endswith("/chat/completions")
@@ -150,8 +163,18 @@ def test_openrouter_client_rejects_unsupported_content_shapes(monkeypatch, conte
 def test_llm_intake_requires_exact_evidence_and_reports_openrouter(monkeypatch):
     from app.services import intake
 
-    monkeypatch.setattr(intake, "get_settings", lambda: object())
+    monkeypatch.setattr(
+        intake,
+        "get_settings",
+        lambda: Settings(
+            _env_file=None,
+            llm_input_usd_per_million_tokens=1,
+            llm_output_usd_per_million_tokens=1,
+        ),
+    )
     monkeypatch.setattr(intake, "openrouter_config", lambda _: config())
+    monkeypatch.setattr(intake, "reserve_llm_budget", lambda *_args: "test-reservation")
+    monkeypatch.setattr(intake, "reconcile_llm_budget", lambda *_args: None)
 
     class FakeClient:
         def complete(self, *_args):
@@ -180,8 +203,18 @@ def test_llm_intake_requires_exact_evidence_and_reports_openrouter(monkeypatch):
 def test_llm_intake_invalid_evidence_uses_deterministic_fallback(monkeypatch):
     from app.services import intake
 
-    monkeypatch.setattr(intake, "get_settings", lambda: object())
+    monkeypatch.setattr(
+        intake,
+        "get_settings",
+        lambda: Settings(
+            _env_file=None,
+            llm_input_usd_per_million_tokens=1,
+            llm_output_usd_per_million_tokens=1,
+        ),
+    )
     monkeypatch.setattr(intake, "openrouter_config", lambda _: config())
+    monkeypatch.setattr(intake, "reserve_llm_budget", lambda *_args: "test-reservation")
+    monkeypatch.setattr(intake, "reconcile_llm_budget", lambda *_args: None)
 
     class FakeClient:
         def complete(self, *_args):

@@ -142,6 +142,77 @@ def _route_workloads(
 
 
 def simulate(request: OptimizationRequest) -> OptimizationResponse:
+    if request.workload_lines:
+        results = [
+            simulate(request.model_copy(update={"workload": line, "workload_lines": []}, deep=True))
+            for line in request.workload_lines
+        ]
+        baseline_monthly = sum((item.baseline.monthly_total_usd for item in results), Decimal(0))
+
+        def aggregate(field: str) -> OptimizationVariant:
+            variants = [getattr(item, field) for item in results]
+            if not all(item.available for item in variants):
+                return OptimizationVariant(
+                    available=False,
+                    exclusions=[reason for item in variants for reason in item.exclusions],
+                )
+            monthly = sum((item.monthly_total_usd or Decimal(0) for item in variants), Decimal(0))
+            variant = _variant(
+                baseline_monthly,
+                monthly,
+                list(dict.fromkeys(v for item in variants for v in item.pricing_versions)),
+                assumptions=["Each workload line is calculated independently before aggregation."],
+            )
+            if field in {"meterline", "combined_with_meterline"}:
+                eligible = sum(
+                    (item.eligible_capacity_cost_monthly_usd or Decimal(0) for item in variants),
+                    Decimal(0),
+                )
+                discount = sum(
+                    (item.capacity_discount_monthly_usd or Decimal(0) for item in variants),
+                    Decimal(0),
+                )
+                variant = variant.model_copy(
+                    update={
+                        "eligible_capacity_percentage": (
+                            request.meterline.eligible_capacity_percentage
+                        ),
+                        "eligible_capacity_cost_monthly_usd": eligible,
+                        "capacity_discount_percentage": Decimal("20"),
+                        "capacity_discount_monthly_usd": discount,
+                    }
+                )
+            return variant
+
+        first = results[0]
+        baseline = CostSummary(
+            monthly_total_usd=_money(baseline_monthly),
+            annual_total_usd=_money(baseline_monthly) * 12,
+            pricing_versions=list(
+                dict.fromkeys(v for item in results for v in item.baseline.pricing_versions)
+            ),
+        )
+        return OptimizationResponse(
+            baseline_provider_id=first.baseline_provider_id,
+            baseline_model_id=first.baseline_model_id,
+            baseline=baseline,
+            prompt_caching=aggregate("prompt_caching"),
+            batch_processing=aggregate("batch_processing"),
+            model_routing=aggregate("model_routing"),
+            combined=aggregate("combined"),
+            meterline=aggregate("meterline"),
+            combined_with_meterline=aggregate("combined_with_meterline"),
+            capability_evidence="Per-line capability evidence is reported by each workload result.",
+            workload_results=[
+                {
+                    "name": line.name,
+                    "baseline": result.baseline,
+                    "combined": result.combined,
+                }
+                for line, result in zip(request.workload_lines, results, strict=True)
+            ],
+        )
+    assert request.workload is not None
     workload = request.workload
     baseline_raw, baseline_version = _one_cost(workload)
     baseline_monthly = _money(baseline_raw)
@@ -228,6 +299,62 @@ def simulate(request: OptimizationRequest) -> OptimizationResponse:
         combined_errors,
     )
 
+    eligible_percentage = request.meterline.eligible_capacity_percentage
+    if request.meterline.enabled:
+        eligible_cost = baseline_monthly * eligible_percentage / Decimal("100")
+        capacity_discount = eligible_cost * Decimal("0.20")
+        meterline_result = _variant(
+            baseline_monthly,
+            baseline_monthly - capacity_discount,
+            [baseline_version],
+            [
+                "Meterline applies 20% only to the configured eligible capacity share.",
+                f"Eligible capacity: {eligible_percentage}%.",
+                "The commitment discount is applied once to the selected cost scenario.",
+            ],
+        ).model_copy(
+            update={
+                "eligible_capacity_percentage": eligible_percentage,
+                "eligible_capacity_cost_monthly_usd": eligible_cost,
+                "capacity_discount_percentage": Decimal("20"),
+                "capacity_discount_monthly_usd": capacity_discount,
+            }
+        )
+        combined_cost = combined.monthly_total_usd
+        if combined.available and combined_cost is not None:
+            combined_eligible_cost = combined_cost * eligible_percentage / Decimal("100")
+            combined_capacity_discount = combined_eligible_cost * Decimal("0.20")
+            discounted_combined = combined_cost - combined_capacity_discount
+            combined_meterline = _variant(
+                baseline_monthly,
+                discounted_combined,
+                combined.pricing_versions,
+                [
+                    "Cache, batch, and routing are priced first; capacity is discounted once.",
+                    f"Eligible capacity: {eligible_percentage}%.",
+                ],
+                combined.limitations,
+            ).model_copy(
+                update={
+                    "eligible_capacity_percentage": eligible_percentage,
+                    "eligible_capacity_cost_monthly_usd": combined_eligible_cost,
+                    "capacity_discount_percentage": Decimal("20"),
+                    "capacity_discount_monthly_usd": combined_capacity_discount,
+                }
+            )
+        else:
+            combined_meterline = OptimizationVariant(
+                available=False,
+                exclusions=combined.exclusions or ["Combined scenario is unavailable."],
+            )
+    else:
+        meterline_result = OptimizationVariant(
+            available=False, exclusions=["Meterline committed capacity is disabled."]
+        )
+        combined_meterline = OptimizationVariant(
+            available=False, exclusions=["Meterline committed capacity is disabled."]
+        )
+
     return OptimizationResponse(
         baseline_provider_id=workload.provider_id,
         baseline_model_id=workload.model_id,
@@ -236,5 +363,8 @@ def simulate(request: OptimizationRequest) -> OptimizationResponse:
         batch_processing=batch_result,
         model_routing=routing,
         combined=combined,
+        meterline=meterline_result,
+        combined_with_meterline=combined_meterline,
         capability_evidence=unknown_capability,
+        workload_results=[],
     )

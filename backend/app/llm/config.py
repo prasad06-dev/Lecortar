@@ -11,6 +11,7 @@ class OpenRouterConfig:
     model: str
     base_url: str
     timeout_seconds: float
+    max_output_tokens: int = 256
 
     @property
     def chat_completions_url(self) -> str:
@@ -27,4 +28,5 @@ def openrouter_config(settings: Settings) -> OpenRouterConfig:
         model=settings.openrouter_model,
         base_url=settings.openrouter_base_url,
         timeout_seconds=settings.llm_timeout_seconds,
+        max_output_tokens=settings.llm_output_token_limit,
     )
