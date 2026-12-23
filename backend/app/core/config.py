@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     llm_output_token_limit: int = Field(default=256, ge=1, le=2048)
     llm_daily_budget_usd: float = Field(default=5, gt=0, le=5)
     llm_rate_limit_requests: int = Field(default=20, ge=1, le=10000)
+    auth_rate_limit_requests: int = Field(default=10, ge=1, le=10000)
     lead_rate_limit_requests: int = Field(default=10, ge=1, le=10000)
     rate_limit_window_seconds: int = Field(default=3600, ge=1, le=86400)
     rate_limit_hash_secret: SecretStr | None = None

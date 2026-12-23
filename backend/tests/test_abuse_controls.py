@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
+from starlette.requests import Request
 
 from app.core.config import Settings
 from app.db.base import Base
@@ -16,6 +17,7 @@ from app.models import LlmDailyBudget, LlmReservation, RateLimitWindow
 from app.services import intake as intake_service
 from app.services.abuse_controls import (
     cleanup_rate_limit_windows,
+    client_ip,
     consume_rate_limit,
     reconcile_llm_budget,
     release_llm_reservation,
@@ -89,6 +91,59 @@ def test_rate_limit_returns_429_at_limit(abuse_sessions):
         with pytest.raises(HTTPException) as exc:
             consume_rate_limit(session, settings, "intake", "192.0.2.10")
         assert exc.value.status_code == 429
+
+
+def test_rate_limit_scopes_have_independent_configured_counters(abuse_sessions):
+    settings = Settings(
+        _env_file=None,
+        rate_limit_hash_secret="test-secret",
+        llm_rate_limit_requests=4,
+        auth_rate_limit_requests=2,
+        lead_rate_limit_requests=3,
+    )
+    with Session(abuse_sessions) as session:
+        for _ in range(2):
+            consume_rate_limit(session, settings, "auth", "192.0.2.11")
+        for _ in range(3):
+            consume_rate_limit(session, settings, "lead", "192.0.2.11")
+        for _ in range(4):
+            consume_rate_limit(session, settings, "intake", "192.0.2.11")
+
+        for scope in ("auth", "lead", "intake"):
+            with pytest.raises(HTTPException) as exc:
+                consume_rate_limit(session, settings, scope, "192.0.2.11")
+            assert exc.value.status_code == 429
+
+
+def test_auth_rate_limit_setting_defaults_loads_from_environment_and_validates_bounds(monkeypatch):
+    assert Settings(_env_file=None).auth_rate_limit_requests == 10
+    monkeypatch.setenv("AUTH_RATE_LIMIT_REQUESTS", "6")
+    assert Settings(_env_file=None).auth_rate_limit_requests == 6
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, auth_rate_limit_requests=0)
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, auth_rate_limit_requests=10001)
+
+
+def test_forwarded_client_ip_is_used_only_for_explicitly_trusted_peer():
+    headers = [(b"x-forwarded-for", b"198.51.100.8, 10.0.0.2")]
+
+    def request(peer):
+        return Request(
+            {
+                "type": "http",
+                "method": "GET",
+                "path": "/",
+                "headers": headers,
+                "client": (peer, 12345),
+                "server": ("testserver", 80),
+            }
+        )
+
+    trusted = Settings(_env_file=None, trusted_proxy_ips="10.0.0.1, 10.0.0.2")
+    untrusted = Settings(_env_file=None, trusted_proxy_ips="10.0.0.1")
+    assert client_ip(request("10.0.0.2"), trusted) == "198.51.100.8"
+    assert client_ip(request("203.0.113.4"), untrusted) == "203.0.113.4"
 
 
 def _llm_settings():

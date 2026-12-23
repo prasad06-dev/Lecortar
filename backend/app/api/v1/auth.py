@@ -40,7 +40,7 @@ def _protect(request: Request, session: Session, scope: str) -> None:
 def register_account(
     payload: RegisterRequest, request: Request, session: Annotated[Session, Depends(get_session)]
 ):
-    _protect(request, session, "lead")
+    _protect(request, session, "auth")
     return register(payload, session)
 
 
@@ -50,7 +50,7 @@ def verify_account(
     request: Request,
     session: Annotated[Session, Depends(get_session)],
 ):
-    _protect(request, session, "lead")
+    _protect(request, session, "auth")
     # Retain this route for older clients and email links. Email ownership is no
     # longer a prerequisite, and this compatibility response does not mutate accounts.
     return {"message": "Email verification is no longer required. You can sign in."}
@@ -63,7 +63,7 @@ def login_account(
     response: Response,
     session: Annotated[Session, Depends(get_session)],
 ):
-    _protect(request, session, "lead")
+    _protect(request, session, "auth")
     user, token = login(payload.email, payload.password, session)
     settings = get_settings()
     response.set_cookie(
@@ -109,7 +109,7 @@ def forgot_password(
     request: Request,
     session: Annotated[Session, Depends(get_session)],
 ):
-    _protect(request, session, "lead")
+    _protect(request, session, "auth")
     request_password_reset(payload.email, session)
     return {"message": "If an account exists, password reset instructions have been sent."}
 
@@ -120,6 +120,6 @@ def reset_account_password(
     request: Request,
     session: Annotated[Session, Depends(get_session)],
 ):
-    _protect(request, session, "lead")
+    _protect(request, session, "auth")
     reset_password(payload.token, payload.new_password, session)
     return {"message": "Password changed. Sign in again."}

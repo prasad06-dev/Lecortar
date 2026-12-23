@@ -40,9 +40,12 @@ def consume_rate_limit(session: Session, settings: Settings, scope: str, ip: str
     width = settings.rate_limit_window_seconds
     start = datetime.fromtimestamp(int(now.timestamp()) // width * width, UTC)
     window_key = hashlib.sha256(f"{digest}:{start.isoformat()}".encode()).hexdigest()
-    limit = (
-        settings.llm_rate_limit_requests if scope == "intake" else settings.lead_rate_limit_requests
-    )
+    if scope == "intake":
+        limit = settings.llm_rate_limit_requests
+    elif scope == "auth":
+        limit = settings.auth_rate_limit_requests
+    else:
+        limit = settings.lead_rate_limit_requests
     try:
         table = RateLimitWindow.__table__
         dialect = session.bind.dialect.name if session.bind else ""

@@ -37,6 +37,7 @@ def auth_client(monkeypatch):
         resend_api_key="test-only-key",
         resend_from_email="auth@example.com",
         rate_limit_hash_secret="auth-tests-rate-secret",
+        auth_rate_limit_requests=100,
         lead_rate_limit_requests=100,
     )
     monkeypatch.setattr("app.api.v1.auth.get_settings", lambda: settings)
@@ -203,6 +204,7 @@ def test_production_configuration_allows_immediate_registration_and_login(auth_c
         environment="production",
         public_app_url="https://app.example",
         rate_limit_hash_secret="production-auth-tests-rate-secret",
+        auth_rate_limit_requests=100,
         lead_rate_limit_requests=100,
     )
     monkeypatch.setattr(auth_routes, "get_settings", lambda: production_settings)
@@ -236,6 +238,25 @@ def test_duplicate_registration_is_rejected_but_first_account_can_sign_in(auth_c
         ).status_code
         == 200
     )
+
+
+def test_repeated_authentication_attempts_are_limited(auth_client, monkeypatch):
+    client, _factory, _sent = auth_client
+    from app.api.v1 import auth as auth_routes
+
+    settings = Settings(
+        _env_file=None,
+        rate_limit_hash_secret="auth-attempt-test-secret",
+        auth_rate_limit_requests=2,
+    )
+    monkeypatch.setattr(auth_routes, "get_settings", lambda: settings)
+    payload = {"email": "unknown@example.com", "password": "Wrong-password-42"}
+
+    assert client.post("/api/v1/auth/login", json=payload).status_code == 401
+    assert client.post("/api/v1/auth/login", json=payload).status_code == 401
+    limited = client.post("/api/v1/auth/login", json=payload)
+    assert limited.status_code == 429
+    assert "Request limit reached" in limited.json()["detail"]
 
 
 def test_account_owned_workloads_are_isolated_between_individual_and_business(auth_client):
