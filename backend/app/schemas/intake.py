@@ -37,6 +37,7 @@ class IntakeParseResponse(BaseModel):
     missing_fields: list[str]
     clarification_questions: list[str]
     validation_issues: list[str]
+    inferred_fields: list[str] = Field(default_factory=list)
     extraction_method: Literal["openrouter", "deterministic"]
     notice: str
 

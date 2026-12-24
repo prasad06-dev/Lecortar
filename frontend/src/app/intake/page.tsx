@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { WorkspaceGate } from "@/components/auth/workspace-gate";
 import { useEffect, useState } from "react";
 
 import { ResultsDashboard } from "@/components/dashboard/results-dashboard";
+import { GuestWorkloadPortfolio } from "@/components/dashboard/guest-workload-portfolio";
 import { WorkloadGroupManager } from "@/components/dashboard/workload-group-manager";
 import {
   getRecommendations,
+  getCurrentAccount,
   parseIntake,
   simulateOptimization,
   type IntakeDraft,
@@ -38,10 +39,11 @@ const fields: { name: keyof IntakeDraft; label: string }[] = [
 const DRAFT_KEY = "lecortar:intake:v1";
 
 export default function IntakePage() {
-  return <WorkspaceGate><IntakeContent /></WorkspaceGate>;
+  return <IntakeContent />;
 }
 
 function IntakeContent() {
+  const [authenticated, setAuthenticated] = useState(false);
   const [description, setDescription] = useState("");
   const [parsed, setParsed] = useState<IntakeParseResponse>();
   const [draft, setDraft] = useState<IntakeDraft>({
@@ -66,6 +68,14 @@ function IntakeContent() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    getCurrentAccount()
+      .then(() => { if (active) setAuthenticated(true); })
+      .catch(() => { if (active) setAuthenticated(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     try {
       const saved = localStorage.getItem(DRAFT_KEY);
       if (!saved) return;
@@ -74,12 +84,28 @@ function IntakeContent() {
         localStorage.removeItem(DRAFT_KEY);
         return;
       }
-      const state = value as { description?: unknown; draft?: unknown; parsed?: unknown };
+      const state = value as {
+        description?: unknown;
+        draft?: unknown;
+        parsed?: unknown;
+        result?: unknown;
+        baselineKey?: unknown;
+        alternativeKey?: unknown;
+        optimization?: unknown;
+        optimizationRequest?: unknown;
+        alternativeComparison?: unknown;
+      };
       if (typeof state.description === "string" && typeof state.draft === "object" && state.draft !== null) {
         const handle = window.setTimeout(() => {
           setDescription(state.description as string);
           setDraft(state.draft as IntakeDraft);
           if (typeof state.parsed === "object" && state.parsed !== null) setParsed(state.parsed as IntakeParseResponse);
+          if (typeof state.result === "object" && state.result !== null) setResult(state.result as RecommendationResponse);
+          if (typeof state.baselineKey === "string") setBaselineKey(state.baselineKey);
+          if (typeof state.alternativeKey === "string") setAlternativeKey(state.alternativeKey);
+          if (typeof state.optimization === "object" && state.optimization !== null) setOptimization(state.optimization as OptimizationResponse);
+          if (typeof state.optimizationRequest === "object" && state.optimizationRequest !== null) setOptimizationRequest(state.optimizationRequest as OptimizationRequest);
+          if (typeof state.alternativeComparison === "object" && state.alternativeComparison !== null) setAlternativeComparison(state.alternativeComparison as OptimizationResponse);
         }, 0);
         return () => window.clearTimeout(handle);
       }
@@ -90,11 +116,11 @@ function IntakeContent() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, description, draft, parsed }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, description, draft, parsed, result, baselineKey, alternativeKey, optimization, optimizationRequest, alternativeComparison }));
     } catch {
       // Storage can be unavailable or full; intake remains usable in memory.
     }
-  }, [description, draft, parsed]);
+  }, [description, draft, parsed, result, baselineKey, alternativeKey, optimization, optimizationRequest, alternativeComparison]);
 
   async function extract() {
     setError("");
@@ -182,7 +208,7 @@ function IntakeContent() {
     <main className="mx-auto min-h-screen max-w-5xl px-5 py-8 sm:px-8">
       <header className="flex items-center justify-between">
         <Link href="/" className="font-semibold">Lecortar</Link>
-        <Link href="/workloads" className="text-sm underline">Workloads</Link>
+        <Link href="/" className="text-sm underline">Home</Link>
       </header>
       <h1 className="mt-10 text-3xl font-semibold">Describe your AI workload</h1>
       <p className="mt-2 text-muted-foreground">We extract quantities we can identify. Review every value before comparing prices.</p>
@@ -197,6 +223,7 @@ function IntakeContent() {
       {parsed && <section className="mt-7 rounded-xl border bg-card p-5">
         <h2 className="text-lg font-semibold">Review extracted details</h2>
         <p className="mt-1 text-sm text-muted-foreground">{parsed.notice}</p>
+        <p className="mt-1 text-xs text-muted-foreground" role="note">Inferred fields: {parsed.inferred_fields?.length ? parsed.inferred_fields.join(", ") : "none"}. Review and edit every value below.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {fields.map(({ name, label }) => <label key={name} className="grid gap-1 text-sm">{label}{name === "task_type" ? <select value={draft.task_type ?? "chat"} onChange={(event) => update(name, event.target.value)} className="rounded-md border bg-background p-2"><option value="chat">Chat</option><option value="classification_extraction">Classification / extraction</option><option value="summarisation">Summarisation</option><option value="code_generation">Code generation</option><option value="rag_qa">RAG / Q&amp;A</option><option value="agentic">Agentic / multi-step</option></select> : name === "quality_requirement" ? <select value={draft.quality_requirement ?? "good_enough"} onChange={(event) => update(name, event.target.value)} className="rounded-md border bg-background p-2"><option value="frontier">Frontier</option><option value="good_enough">Good enough</option><option value="cheapest">Cheapest</option></select> : <input type={name === "name" || name === "application_purpose" || name === "workload_type" || name === "cache_write_ttl" ? "text" : "number"} min={name === "name" || name === "application_purpose" || name === "workload_type" || name === "cache_write_ttl" ? undefined : "0"} max={name.includes("percentage") ? "100" : undefined} value={draft[name] == null ? "" : String(draft[name])} onChange={(event) => update(name, event.target.value)} className="rounded-md border bg-background p-2" />}</label>)}
         </div>
@@ -257,7 +284,8 @@ function IntakeContent() {
           </div>}
         </div>}
       </section>}
-      <WorkloadGroupManager />
+      <GuestWorkloadPortfolio />
+      {authenticated && <WorkloadGroupManager />}
     </main>
   );
 }

@@ -2,12 +2,15 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import IntakePage from "./page";
-import { getRecommendations, parseIntake, simulateOptimization } from "@/lib/api-client";
+import { getRecommendations, getCurrentAccount, parseIntake, simulateOptimization } from "@/lib/api-client";
 
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
 vi.mock("@/lib/api-client", () => ({
+  createPublicReport: vi.fn(),
+  emailReport: vi.fn(),
+  getCatalog: vi.fn().mockResolvedValue({ catalog_version: "test", models: [] }),
   getRecommendations: vi.fn(),
   getCurrentAccount: vi.fn().mockResolvedValue({ id: 1, email: "test@example.com" }),
   getWorkloads: vi.fn().mockResolvedValue([]),
@@ -22,6 +25,14 @@ afterEach(() => {
 });
 
 describe("natural-language intake", () => {
+  it("keeps the intake page available when no account session exists", async () => {
+    vi.mocked(getCurrentAccount).mockRejectedValueOnce(new Error("Sign in to continue"));
+    render(<IntakePage />);
+    expect(await screen.findByRole("heading", { name: "Describe your AI workload" })).toBeTruthy();
+    expect(screen.getByLabelText("Application and expected usage")).toBeTruthy();
+    expect(screen.queryByText("Checking secure session…")).toBeNull();
+  });
+
   it("lets the user review extracted values before requesting cost-compatible models", async () => {
     vi.mocked(parseIntake).mockResolvedValue({
       workload: {
@@ -41,6 +52,7 @@ describe("natural-language intake", () => {
       missing_fields: [],
       clarification_questions: [],
       validation_issues: [],
+      inferred_fields: ["name"],
       extraction_method: "deterministic",
       notice: "Review values.",
     });
@@ -91,7 +103,7 @@ describe("natural-language intake", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Extract workload" }));
     expect(await screen.findByDisplayValue("12000")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Input tokens per request"), { target: { value: "2500" } });
+    fireEvent.change(screen.getAllByLabelText("Input tokens per request")[0], { target: { value: "2500" } });
     fireEvent.click(screen.getByRole("button", { name: "Compare compatible models" }));
     await waitFor(() => expect(getRecommendations).toHaveBeenCalledWith(expect.objectContaining({ avg_input_tokens: 2500 })));
     expect((await screen.findAllByText(/GPT-6 Luna/)).length).toBeGreaterThan(0);

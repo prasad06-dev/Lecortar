@@ -7,7 +7,9 @@ import { createReport, emailReport, getPublicReport } from "@/lib/api-client";
 
 vi.mock("@/lib/api-client", () => ({
   createReport: vi.fn(),
+  createPublicReport: vi.fn(),
   emailReport: vi.fn(),
+  getCurrentAccount: vi.fn().mockResolvedValue({ id: 4, email: "signed-in@example.com" }),
   getPublicReport: vi.fn(),
 }));
 
@@ -74,9 +76,9 @@ describe("results dashboard", () => {
     expect(screen.getByText(/20% capacity discount: \$2\.4000 per month/)).toBeTruthy();
     expect(screen.getByText(/limited modeled optimization opportunities/)).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "A User" } });
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "user@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save report and lead" }));
+    fireEvent.change(screen.getByLabelText("Name (optional)"), { target: { value: "A User" } });
+    fireEvent.change(screen.getByLabelText("Email (optional)"), { target: { value: "user@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save and share report" }));
     await waitFor(() => expect(createReport).toHaveBeenCalledOnce());
     expect(vi.mocked(createReport).mock.calls[0][0]).toMatchObject({
       lead: { name: "A User", email: "user@example.com", company: null },
@@ -84,7 +86,7 @@ describe("results dashboard", () => {
     });
     expect(await screen.findByDisplayValue("https://lecortar.example/reports/secure-token-value-that-is-long-enough")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Send report email" }));
-    await waitFor(() => expect(emailReport).toHaveBeenCalledWith(42, "private-management-token-value-long-enough", "https://lecortar.example/reports/secure-token-value-that-is-long-enough"));
+    await waitFor(() => expect(emailReport).toHaveBeenCalledWith(42, "private-management-token-value-long-enough", "https://lecortar.example/reports/secure-token-value-that-is-long-enough", "user@example.com"));
     expect((await screen.findByRole("status")).textContent).toContain("Report email sent");
   });
 
@@ -118,5 +120,31 @@ describe("results dashboard", () => {
     vi.mocked(getPublicReport).mockRejectedValueOnce(new Error("Report not found or expired"));
     rerender(<PublicReportView token="expired-token" />);
     expect(await screen.findByRole("heading", { name: "Report unavailable" })).toBeTruthy();
+  });
+
+  it("renders every workload from a grouped public snapshot in stored order", async () => {
+    const line = (name: string, position: number) => ({
+      id: position + 10,
+      position,
+      workload: { name, provider_id: "openai", model_id: "gpt-6-luna", monthly_requests: 1000, avg_input_tokens: 1000, avg_output_tokens: 500 },
+      recommendations: recommendation,
+      optimization,
+    });
+    vi.mocked(getPublicReport).mockResolvedValue({
+      created_at: "2026-12-22T00:00:00Z",
+      expires_at: "2027-01-21T00:00:00Z",
+      report: {
+        workload: { name: "First workload", monthly_requests: 1000, avg_input_tokens: 1000, avg_output_tokens: 500 } as never,
+        recommendations: recommendation as never,
+        optimization: optimization as never,
+        workload_lines: [line("Second workload", 1), line("First workload", 0)] as never,
+      },
+    });
+    render(<PublicReportView token="grouped-token" />);
+    expect((await screen.findAllByRole("heading", { name: "First workload" })).length).toBe(2);
+    expect(screen.getByRole("heading", { name: "Second workload" })).toBeTruthy();
+    const names = screen.getAllByRole("heading").map((heading) => heading.textContent);
+    expect(names.indexOf("First workload")).toBeLessThan(names.indexOf("Second workload"));
+    expect(screen.getAllByText("Top recommendations")).toHaveLength(2);
   });
 });

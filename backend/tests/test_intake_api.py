@@ -52,10 +52,14 @@ def keep_recommendation_tests_offline(monkeypatch):
 
     app.dependency_overrides[require_account] = account_override
     settings = Settings(
-        _env_file=None, llm_enabled=False, rate_limit_hash_secret="test-rate-secret"
+        _env_file=None,
+        llm_enabled=False,
+        rate_limit_hash_secret="test-rate-secret",
+        lead_rate_limit_requests=100,
     )
     monkeypatch.setattr("app.api.v1.intake.get_settings", lambda: settings)
     monkeypatch.setattr("app.services.intake.get_settings", lambda: settings)
+    monkeypatch.setattr("app.api.v1.optimizations.get_settings", lambda: settings)
     yield
     if previous is None:
         app.dependency_overrides.pop(get_session, None)
@@ -84,7 +88,47 @@ def test_intake_extracts_supported_quantities_without_inventing_missing_values()
     assert body["workload"]["avg_input_tokens"] == 2_000
     assert body["workload"]["avg_output_tokens"] == 400
     assert body["missing_fields"] == []
+    # The description gives no explicit application purpose or name to infer.
+    assert body["inferred_fields"] == []
     assert body["extraction_method"] == "deterministic"
+
+
+def test_guest_intake_and_recommendations_work_without_account_override():
+    previous = app.dependency_overrides.pop(require_account, None)
+    try:
+        parsed = client.post(
+            "/api/v1/intake/parse",
+            json={
+                "description": (
+                    "A support workload uses 100 requests/month, 200 input and 50 output tokens."
+                )
+            },
+        )
+        assert parsed.status_code == 200, parsed.text
+        assert parsed.json()["workload"]["monthly_requests"] == 100
+        recommendation = client.post(
+            "/api/v1/recommendations", json={"workload": parsed.json()["workload"]}
+        )
+        assert recommendation.status_code == 200, recommendation.text
+        assert recommendation.json()["reasoning_mode"] == "deterministic_fallback"
+        from app.schemas.intake import IntakeDraft
+        from app.services.recommendations import recommend_deterministic
+
+        expected = recommend_deterministic(IntakeDraft.model_validate(parsed.json()["workload"]))
+        assert recommendation.json() == expected.model_dump(mode="json")
+    finally:
+        if previous is not None:
+            app.dependency_overrides[require_account] = previous
+
+
+def test_guest_cannot_access_private_workloads_or_organization_workspace():
+    previous = app.dependency_overrides.pop(require_account, None)
+    try:
+        assert client.get("/api/v1/workloads").status_code == 401
+        assert client.get("/api/v1/organizations/workspace").status_code == 401
+    finally:
+        if previous is not None:
+            app.dependency_overrides[require_account] = previous
 
 
 def test_intake_extracts_explicit_workload_and_pricing_features():
@@ -225,3 +269,26 @@ def test_optimization_api_calculates_baseline_and_supported_batch():
     assert body["batch_processing"]["available"] is True
     assert body["batch_processing"]["monthly_total_usd"] < body["baseline"]["monthly_total_usd"]
     assert body["batch_processing"]["pricing_versions"]
+
+
+def test_guest_optimization_runs_without_account_override():
+    previous = app.dependency_overrides.pop(require_account, None)
+    try:
+        response = client.post(
+            "/api/v1/optimizations/simulate",
+            json={
+                "workload": {
+                    "name": "Guest workload",
+                    "provider_id": "openai",
+                    "model_id": "gpt-6-luna",
+                    "monthly_requests": 100,
+                    "avg_input_tokens": 200,
+                    "avg_output_tokens": 50,
+                }
+            },
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["baseline"]["monthly_total_usd"]
+    finally:
+        if previous is not None:
+            app.dependency_overrides[require_account] = previous

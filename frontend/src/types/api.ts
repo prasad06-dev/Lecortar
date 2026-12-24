@@ -548,6 +548,23 @@ export interface paths {
         patch: operations["change_member_role_api_v1_organizations_members__user_id__patch"];
         trace?: never;
     };
+    "/api/v1/public/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Public Report Endpoint */
+        post: operations["create_public_report_endpoint_api_v1_public_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports": {
         parameters: {
             query?: never;
@@ -1090,6 +1107,8 @@ export interface components {
             clarification_questions: string[];
             /** Validation Issues */
             validation_issues: string[];
+            /** Inferred Fields */
+            inferred_fields?: string[];
             /**
              * Extraction Method
              * @enum {string}
@@ -1447,6 +1466,13 @@ export interface components {
             expires_at: string;
             report: components["schemas"]["ReportDocument"];
         };
+        /** PublicReportCreate */
+        PublicReportCreate: {
+            /** Workloads */
+            workloads: components["schemas"]["WorkloadCreate-Input"][];
+            optimization: components["schemas"]["OptimizationRequest"];
+            lead?: components["schemas"]["LeadCreate"] | null;
+        };
         /** RecommendationRequest */
         RecommendationRequest: {
             workload: components["schemas"]["IntakeDraft-Input"];
@@ -1543,7 +1569,7 @@ export interface components {
             optimization?: components["schemas"]["OptimizationRequest"] | null;
             /** Workload Group Id */
             workload_group_id?: number | null;
-            lead: components["schemas"]["LeadCreate"];
+            lead?: components["schemas"]["LeadCreate"] | null;
         };
         /** ReportCreated */
         ReportCreated: {
@@ -1568,9 +1594,17 @@ export interface components {
             /** Workload Group Id */
             workload_group_id?: number | null;
             /** Workload Lines */
-            workload_lines?: {
-                [key: string]: unknown;
-            }[];
+            workload_lines?: components["schemas"]["ReportWorkloadLine"][];
+        };
+        /** ReportWorkloadLine */
+        ReportWorkloadLine: {
+            /** Id */
+            id?: number | null;
+            /** Position */
+            position: number;
+            workload: components["schemas"]["WorkloadCreate-Output"];
+            recommendations: components["schemas"]["RecommendationResponse-Output"];
+            optimization: components["schemas"]["OptimizationResponse"];
         };
         /** RouteAllocation */
         RouteAllocation: {
@@ -2943,9 +2977,7 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: {
-                lecortar_session?: string | null;
-            };
+            cookie?: never;
         };
         requestBody: {
             content: {
@@ -2978,9 +3010,7 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: {
-                lecortar_session?: string | null;
-            };
+            cookie?: never;
         };
         requestBody: {
             content: {
@@ -3013,9 +3043,7 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: {
-                lecortar_session?: string | null;
-            };
+            cookie?: never;
         };
         requestBody: {
             content: {
@@ -3265,6 +3293,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_public_report_endpoint_api_v1_public_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicReportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCreated"];
                 };
             };
             /** @description Validation Error */

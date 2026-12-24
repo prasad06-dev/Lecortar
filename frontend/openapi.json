@@ -1775,33 +1775,15 @@
         ],
         "summary": "Parse Intake",
         "operationId": "parse_intake_api_v1_intake_parse_post",
-        "parameters": [
-          {
-            "name": "lecortar_session",
-            "in": "cookie",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Lecortar Session"
-            }
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/IntakeParseRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -1834,33 +1816,15 @@
         ],
         "summary": "Create Recommendations",
         "operationId": "create_recommendations_api_v1_recommendations_post",
-        "parameters": [
-          {
-            "name": "lecortar_session",
-            "in": "cookie",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Lecortar Session"
-            }
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RecommendationRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -1893,33 +1857,15 @@
         ],
         "summary": "Simulate Optimization",
         "operationId": "simulate_optimization_api_v1_optimizations_simulate_post",
-        "parameters": [
-          {
-            "name": "lecortar_session",
-            "in": "cookie",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Lecortar Session"
-            }
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/OptimizationRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -2325,6 +2271,47 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/reports": {
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Create Public Report Endpoint",
+        "operationId": "create_public_report_endpoint_api_v1_public_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicReportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCreated"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -4166,6 +4153,13 @@
             "type": "array",
             "title": "Validation Issues"
           },
+          "inferred_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inferred Fields"
+          },
           "extraction_method": {
             "type": "string",
             "enum": [
@@ -5177,6 +5171,39 @@
         ],
         "title": "PublicReport"
       },
+      "PublicReportCreate": {
+        "properties": {
+          "workloads": {
+            "items": {
+              "$ref": "#/components/schemas/WorkloadCreate-Input"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Workloads"
+          },
+          "optimization": {
+            "$ref": "#/components/schemas/OptimizationRequest"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadCreate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workloads",
+          "optimization"
+        ],
+        "title": "PublicReportCreate"
+      },
       "RecommendationRequest": {
         "properties": {
           "workload": {
@@ -5434,14 +5461,18 @@
             "title": "Workload Group Id"
           },
           "lead": {
-            "$ref": "#/components/schemas/LeadCreate"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadCreate"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "lead"
-        ],
         "title": "ReportCreate"
       },
       "ReportCreated": {
@@ -5522,8 +5553,7 @@
           },
           "workload_lines": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/ReportWorkloadLine"
             },
             "type": "array",
             "title": "Workload Lines"
@@ -5531,6 +5561,42 @@
         },
         "type": "object",
         "title": "ReportDocument"
+      },
+      "ReportWorkloadLine": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "workload": {
+            "$ref": "#/components/schemas/WorkloadCreate-Output"
+          },
+          "recommendations": {
+            "$ref": "#/components/schemas/RecommendationResponse-Output"
+          },
+          "optimization": {
+            "$ref": "#/components/schemas/OptimizationResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "workload",
+          "recommendations",
+          "optimization"
+        ],
+        "title": "ReportWorkloadLine"
       },
       "RouteAllocation": {
         "properties": {

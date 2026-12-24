@@ -60,7 +60,11 @@ def report_client(monkeypatch):
     )
     monkeypatch.setattr(
         "app.api.v1.reports.get_settings",
-        lambda: Settings(_env_file=None, rate_limit_hash_secret="test-rate-secret"),
+        lambda: Settings(
+            _env_file=None,
+            public_app_url="https://lecortar.example",
+            rate_limit_hash_secret="test-rate-secret",
+        ),
     )
     with TestClient(app) as client:
         yield client, factory
@@ -327,6 +331,88 @@ def test_group_report_retains_current_cost_when_no_model_meets_requirements(repo
     assert line["recommendations"]["eligibility_status"] == "no_eligible_downgrade"
     assert "current workload" in line["recommendations"]["eligibility_notice"]
     assert Decimal(line["optimization"]["baseline"]["monthly_total_usd"]) > 0
+
+
+def test_guest_can_create_and_share_single_workload_report_without_email(report_client):
+    client, factory = report_client
+    previous = app.dependency_overrides.pop(require_account, None)
+    workload = make_payload()["workload"]
+    try:
+        response = client.post(
+            "/api/v1/public/reports",
+            json={
+                "workloads": [workload],
+                "optimization": {"workload": workload},
+            },
+        )
+        assert response.status_code == 201, response.text
+        created = response.json()
+        assert created["report"]["workload"]["name"] == workload["name"]
+        token = created["public_url"].rsplit("/", 1)[-1]
+        public = client.get(f"/api/v1/public/reports/{token}")
+        assert public.status_code == 200
+        assert "email" not in public.text.lower()
+        assert "management_token" not in public.text
+        with factory() as session:
+            row = session.get(Report, created["report_id"])
+            assert row.owner_user_id is None
+            assert row.owner_organization_id is None
+            assert session.query(Lead).filter_by(report_id=row.id).count() == 0
+    finally:
+        if previous is not None:
+            app.dependency_overrides[require_account] = previous
+
+
+def test_guest_multi_workload_report_snapshots_lines_and_keeps_lead_private(report_client):
+    client, factory = report_client
+    previous = app.dependency_overrides.pop(require_account, None)
+    first = make_payload()["workload"]
+    second = {
+        **first,
+        "name": "Nightly summary",
+        "provider_id": "mistral",
+        "model_id": "mistral-5-flash",
+        "task_type": "summarisation",
+        "quality_requirement": "cheapest",
+        "monthly_requests": 200,
+    }
+    lines = [first, second]
+    try:
+        response = client.post(
+            "/api/v1/public/reports",
+            json={
+                "workloads": lines,
+                "optimization": {"workload_lines": lines, "meterline": {"enabled": True}},
+                "lead": {
+                    "name": "Guest Contact",
+                    "email": "guest-contact@example.com",
+                    "company": "Private Company",
+                },
+            },
+        )
+        assert response.status_code == 201, response.text
+        created = response.json()
+        token = created["public_url"].rsplit("/", 1)[-1]
+        public = client.get(f"/api/v1/public/reports/{token}")
+        assert public.status_code == 200
+        report = public.json()["report"]
+        assert [line["position"] for line in report["workload_lines"]] == [0, 1]
+        assert [line["workload"]["name"] for line in report["workload_lines"]] == [
+            "Report workload",
+            "Nightly summary",
+        ]
+        assert all(line["recommendations"] is not None for line in report["workload_lines"])
+        assert Decimal(report["optimization"]["baseline"]["monthly_total_usd"]) > 0
+        for private_value in ("guest-contact@example.com", "Guest Contact", "Private Company"):
+            assert private_value not in public.text
+        with factory() as session:
+            row = session.get(Report, created["report_id"])
+            assert row.owner_user_id is None
+            lead = session.query(Lead).filter_by(report_id=row.id).one()
+            assert lead.email == "guest-contact@example.com"
+    finally:
+        if previous is not None:
+            app.dependency_overrides[require_account] = previous
 
 
 def test_lead_role_spend_band_and_price_drop_preference_are_persisted_privately(report_client):

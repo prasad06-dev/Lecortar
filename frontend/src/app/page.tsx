@@ -44,7 +44,7 @@ export default function Home() {
         <nav aria-label="Main navigation" className="landing-links">
           <a href="#demo">Live example</a>
           <a href="#how-it-works">How it works</a>
-          <Link href="/workloads">Workloads</Link>
+          <Link href="/intake">Analyze workloads</Link>
           <Link href="/login">Sign in</Link>
             <Link href="/register?type=individual" className="nav-cta">Create account <ArrowRight size={15} /></Link>
         </nav>
@@ -103,8 +103,8 @@ export default function Home() {
       </section>
 
       <section className="landing-cta">
-        <div><p className="eyebrow">Choose your workspace</p><h2>Bring a workload. Get a transparent comparison.</h2></div>
-        <div className="hero-actions"><Link href="/register?type=individual" className="primary-link">Individual account <ArrowRight size={17} /></Link><Link href="/register?type=business" className="secondary-link">Business account</Link></div>
+        <div><p className="eyebrow">Start without an account</p><h2>Bring a workload. Get a transparent comparison.</h2></div>
+        <div className="hero-actions"><Link href="/intake" className="primary-link">Analyze a workload <ArrowRight size={17} /></Link><Link href="/register?type=business" className="secondary-link">Create a business workspace</Link></div>
       </section>
 
       <footer className="landing-footer">

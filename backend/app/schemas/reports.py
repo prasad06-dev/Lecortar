@@ -57,7 +57,7 @@ class ReportCreate(BaseModel):
     recommendations: RecommendationResponse | None = None
     optimization: OptimizationRequest | None = None
     workload_group_id: int | None = Field(default=None, gt=0)
-    lead: LeadCreate
+    lead: LeadCreate | None = None
 
     @model_validator(mode="after")
     def require_single_or_group(self):
@@ -85,12 +85,37 @@ class ReportCreate(BaseModel):
         return self
 
 
+class PublicReportCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    workloads: list[WorkloadCreate] = Field(min_length=1, max_length=50)
+    optimization: OptimizationRequest
+    lead: LeadCreate | None = None
+
+    @model_validator(mode="after")
+    def match_optimization_inputs(self):
+        if len(self.workloads) == 1:
+            if self.optimization.workload != self.workloads[0]:
+                raise ValueError("Optimization workload must match the submitted workload")
+        elif self.optimization.workload_lines != self.workloads:
+            raise ValueError("Optimization lines must match the submitted workloads in order")
+        return self
+
+
+class ReportWorkloadLine(BaseModel):
+    id: int | None = None
+    position: int
+    workload: WorkloadCreate
+    recommendations: RecommendationResponse
+    optimization: OptimizationResponse
+
+
 class ReportDocument(BaseModel):
     workload: WorkloadCreate | None = None
     recommendations: RecommendationResponse | None = None
     optimization: OptimizationResponse | None = None
     workload_group_id: int | None = None
-    workload_lines: list[dict] = Field(default_factory=list)
+    workload_lines: list[ReportWorkloadLine] = Field(default_factory=list)
 
 
 class ReportCreated(BaseModel):

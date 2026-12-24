@@ -14,6 +14,7 @@ from app.schemas.intake import IntakeDraft, RecommendationResponse
 from app.schemas.optimization import OptimizationRequest
 from app.schemas.reports import (
     EmailReportRequest,
+    PublicReportCreate,
     ReportCreate,
     ReportCreated,
     ReportDocument,
@@ -131,17 +132,84 @@ def create_report(
     )
     session.add(row)
     session.flush()
-    session.add(
-        Lead(
-            report_id=row.id,
-            name=payload.lead.name,
-            email=payload.lead.email,
-            company=payload.lead.company,
-            role=payload.lead.role,
-            spend_band=payload.lead.spend_band,
-            price_drop_signup=payload.lead.price_drop_signup,
+    if payload.lead is not None:
+        session.add(
+            Lead(
+                report_id=row.id,
+                name=payload.lead.name,
+                email=payload.lead.email,
+                company=payload.lead.company,
+                role=payload.lead.role,
+                spend_band=payload.lead.spend_band,
+                price_drop_signup=payload.lead.price_drop_signup,
+            )
         )
+    session.commit()
+    session.refresh(row)
+    settings = get_settings()
+    return ReportCreated(
+        report_id=row.id,
+        public_url=f"{settings.public_app_url.rstrip('/')}/reports/{public_token}",
+        management_token=management_token,
+        expires_at=row.expires_at,
+        report=document,
     )
+
+
+def create_public_report(payload: PublicReportCreate, session: Session) -> ReportCreated:
+    """Persist a guest report without creating or assigning an account owner."""
+    try:
+        optimization = simulate(payload.optimization)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+    recommendations = []
+    line_snapshots = []
+    for position, workload in enumerate(payload.workloads):
+        intake = IntakeDraft.model_validate(
+            workload.model_dump(include=set(IntakeDraft.model_fields))
+        )
+        recommendation = recommend_deterministic(intake)
+        recommendations.append(recommendation)
+        if len(payload.workloads) > 1:
+            line_optimization = simulate(OptimizationRequest(workload=workload))
+            line_snapshots.append(
+                {
+                    "position": position,
+                    "workload": workload.model_dump(mode="json"),
+                    "recommendations": recommendation.model_dump(mode="json"),
+                    "optimization": line_optimization.model_dump(mode="json"),
+                }
+            )
+
+    document = ReportDocument(
+        workload=payload.workloads[0],
+        recommendations=recommendations[0],
+        optimization=optimization,
+        workload_lines=line_snapshots,
+    )
+    public_token, management_token = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    expires_at = datetime.now(UTC) + REPORT_LIFETIME
+    row = Report(
+        owner_user_id=None,
+        owner_organization_id=None,
+        token_hash=_hash_token(public_token),
+        management_token_hash=_hash_token(management_token),
+        report_data=document.model_dump(mode="json"),
+        expires_at=expires_at,
+    )
+    if payload.lead is not None:
+        row.leads.append(
+            Lead(
+                name=payload.lead.name,
+                email=payload.lead.email,
+                company=payload.lead.company,
+                role=payload.lead.role,
+                spend_band=payload.lead.spend_band,
+                price_drop_signup=payload.lead.price_drop_signup,
+            )
+        )
+    session.add(row)
     session.commit()
     session.refresh(row)
     settings = get_settings()
@@ -222,16 +290,17 @@ def _create_group_report(
         report_data=document.model_dump(mode="json"),
         expires_at=expires_at,
     )
-    row.leads.append(
-        Lead(
-            name=payload.lead.name,
-            email=payload.lead.email,
-            company=payload.lead.company,
-            role=payload.lead.role,
-            spend_band=payload.lead.spend_band,
-            price_drop_signup=payload.lead.price_drop_signup,
+    if payload.lead is not None:
+        row.leads.append(
+            Lead(
+                name=payload.lead.name,
+                email=payload.lead.email,
+                company=payload.lead.company,
+                role=payload.lead.role,
+                spend_band=payload.lead.spend_band,
+                price_drop_signup=payload.lead.price_drop_signup,
+            )
         )
-    )
     session.add(row)
     session.commit()
     session.refresh(row)
@@ -277,7 +346,7 @@ def email_report(
     if expiration <= datetime.now(UTC):
         raise HTTPException(404, "Report not found")
     lead = session.query(Lead).filter(Lead.report_id == report_id).first()
-    if lead is None:
+    if payload.recipient is None and lead is None:
         raise HTTPException(404, "Report recipient not found")
     recipient = payload.recipient or lead.email
     settings = settings or get_settings()

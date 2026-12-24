@@ -13,8 +13,11 @@ import {
 } from "recharts";
 
 import {
+  ApiError,
   createReport,
+  createPublicReport,
   emailReport,
+  getCurrentAccount,
   type IntakeDraft,
   type OptimizationRequest,
   type OptimizationResponse,
@@ -104,15 +107,31 @@ export function ResultsDashboard({
     setError("");
     setNotice("");
     try {
-      const saved = await createReport({
-        workload,
-        recommendation_input: recommendationInput,
-        recommendations,
-        optimization: optimizationRequest,
-        lead: { name: leadName, email: leadEmail, company: company || null, role: role || null, spend_band: spendBand as "under_50" | "50_500" | "500_1000" | "1000_5000" | "over_5000" | "prefer_not_to_say", price_drop_signup: priceDropSignup },
-      });
+      const hasName = Boolean(leadName.trim());
+      const hasEmail = Boolean(leadEmail.trim());
+      if (hasName !== hasEmail) {
+        throw new Error("Enter both name and email to share contact details, or leave both blank.");
+      }
+      const lead = hasName && hasEmail ? {
+        name: leadName.trim(),
+        email: leadEmail.trim(),
+        company: company || null,
+        role: role || null,
+        spend_band: spendBand as "under_50" | "50_500" | "500_1000" | "1000_5000" | "over_5000" | "prefer_not_to_say",
+        price_drop_signup: priceDropSignup,
+      } : undefined;
+      let signedIn = false;
+      try {
+        await getCurrentAccount();
+        signedIn = true;
+      } catch (cause) {
+        if (!(cause instanceof ApiError) || cause.status !== 401) throw cause;
+      }
+      const saved = signedIn
+        ? await createReport({ workload, recommendation_input: recommendationInput, recommendations, optimization: optimizationRequest, lead })
+        : await createPublicReport({ workloads: [workload], optimization: optimizationRequest, lead });
       setReport(saved);
-      setNotice("Report and contact details saved. The public link expires in 30 days.");
+      setNotice(lead ? "Report and contact details saved. The public link expires in 30 days." : "Report saved. No contact details were collected. The public link expires in 30 days.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save report");
     } finally {
@@ -126,7 +145,7 @@ export function ResultsDashboard({
     setError("");
     setNotice("");
     try {
-      await emailReport(report.report_id, report.management_token, report.public_url);
+      await emailReport(report.report_id, report.management_token, report.public_url, leadEmail);
       setNotice(`Report email sent to ${leadEmail}.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not send report email");
@@ -207,14 +226,14 @@ export function ResultsDashboard({
       <div className="rounded-2xl border bg-card p-5 sm:p-7">
         <h3 className="text-lg font-semibold">Save and share this report</h3>
         {!report ? <form className="mt-4 grid gap-3 sm:grid-cols-3" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-          <label className="grid gap-1 text-sm">Name<input required maxLength={120} autoComplete="name" value={leadName} onChange={(event) => setLeadName(event.target.value)} className="rounded-md border bg-background p-2" /></label>
-          <label className="grid gap-1 text-sm">Email<input required type="email" maxLength={254} autoComplete="email" value={leadEmail} onChange={(event) => setLeadEmail(event.target.value)} className="rounded-md border bg-background p-2" /></label>
+          <label className="grid gap-1 text-sm">Name (optional)<input maxLength={120} autoComplete="name" value={leadName} onChange={(event) => setLeadName(event.target.value)} className="rounded-md border bg-background p-2" /></label>
+          <label className="grid gap-1 text-sm">Email (optional)<input type="email" maxLength={254} autoComplete="email" value={leadEmail} onChange={(event) => setLeadEmail(event.target.value)} className="rounded-md border bg-background p-2" /></label>
           <label className="grid gap-1 text-sm">Company (optional)<input maxLength={160} autoComplete="organization" value={company} onChange={(event) => setCompany(event.target.value)} className="rounded-md border bg-background p-2" /></label>
           <label className="grid gap-1 text-sm">Role (optional)<input maxLength={120} autoComplete="organization-title" value={role} onChange={(event) => setRole(event.target.value)} className="rounded-md border bg-background p-2" /></label>
           <label className="grid gap-1 text-sm">Monthly LLM spend band<select value={spendBand} onChange={(event) => setSpendBand(event.target.value)} className="rounded-md border bg-background p-2"><option value="under_50">Under $50</option><option value="50_500">$50–$500</option><option value="500_1000">$500–$1,000</option><option value="1000_5000">$1,000–$5,000</option><option value="over_5000">Over $5,000</option><option value="prefer_not_to_say">Prefer not to say</option></select></label>
           {lowOpportunity && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={priceDropSignup} onChange={(event) => setPriceDropSignup(event.target.checked)} />Email me when model prices drop</label>}
-          <button disabled={busy} className="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">{busy ? "Saving…" : "Save report and lead"}</button>
-        </form> : <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]"><label className="grid gap-1 text-sm">Public report link<input readOnly value={report.public_url} onFocus={(event) => event.currentTarget.select()} className="rounded-md border bg-background p-2" /><a href={report.public_url} target="_blank" rel="noreferrer" className="w-fit text-primary underline">Open public report</a></label><button type="button" disabled={busy} onClick={() => void sendEmail()} className="self-end rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">{busy ? "Sending…" : "Send report email"}</button></div>}
+          <button disabled={busy} className="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">{busy ? "Saving…" : "Save and share report"}</button>
+        </form> : <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]"><label className="grid gap-1 text-sm">Public report link<input readOnly value={report.public_url} onFocus={(event) => event.currentTarget.select()} className="rounded-md border bg-background p-2" /><a href={report.public_url} target="_blank" rel="noreferrer" className="w-fit text-primary underline">Open public report</a></label><div className="grid gap-2 sm:grid-cols-[1fr_auto]"><label className="grid gap-1 text-sm">Email report to (optional)<input type="email" maxLength={254} value={leadEmail} onChange={(event) => setLeadEmail(event.target.value)} className="rounded-md border bg-background p-2" /></label><button type="button" disabled={busy || !leadEmail.trim()} onClick={() => void sendEmail()} className="self-end rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">{busy ? "Sending…" : "Send report email"}</button></div></div>}
         {notice && <p role="status" className="mt-3 text-sm text-emerald-700">{notice}</p>}
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       </div>

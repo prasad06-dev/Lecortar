@@ -11,13 +11,30 @@ from app.schemas.reports import (
     EmailReportRequest,
     EmailReportResponse,
     PublicReport,
+    PublicReportCreate,
     ReportCreate,
     ReportCreated,
 )
 from app.services.abuse_controls import client_ip, consume_rate_limit
-from app.services.reports import create_report, email_report, get_public_report
+from app.services.reports import (
+    create_public_report,
+    create_report,
+    email_report,
+    get_public_report,
+)
 
 router = APIRouter(tags=["reports"])
+
+
+@router.post("/public/reports", response_model=ReportCreated, status_code=201)
+def create_public_report_endpoint(
+    payload: PublicReportCreate,
+    request: Request,
+    session: Annotated[Session, Depends(get_session)],
+) -> ReportCreated:
+    settings = get_settings()
+    consume_rate_limit(session, settings, "lead", client_ip(request, settings))
+    return create_public_report(payload, session)
 
 
 @router.post("/reports", response_model=ReportCreated, status_code=201)
@@ -46,10 +63,13 @@ def public_report_endpoint(
 def email_report_endpoint(
     report_id: int,
     payload: EmailReportRequest,
+    request: Request,
     session: Annotated[Session, Depends(get_session)],
     management_token: Annotated[str | None, Header(alias="X-Report-Management-Token")] = None,
 ) -> EmailReportResponse:
+    settings = get_settings()
+    consume_rate_limit(session, settings, "lead", client_ip(request, settings))
     if not management_token:
         raise HTTPException(404, "Report not found")
-    email_report(report_id, management_token, payload, session)
+    email_report(report_id, management_token, payload, session, settings)
     return EmailReportResponse(status="sent")

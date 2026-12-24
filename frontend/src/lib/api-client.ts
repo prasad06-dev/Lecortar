@@ -35,9 +35,11 @@ export type OptimizationResponse = paths["/api/v1/optimizations/simulate"]["post
 export const simulateOptimization = (value: OptimizationRequest) => request<OptimizationResponse>("/optimizations/simulate", { method: "POST", body: JSON.stringify(value) });
 export type ReportCreate = paths["/api/v1/reports"]["post"]["requestBody"]["content"]["application/json"];
 export type ReportCreated = paths["/api/v1/reports"]["post"]["responses"][201]["content"]["application/json"];
+export type PublicReportCreate = paths["/api/v1/public/reports"]["post"]["requestBody"]["content"]["application/json"];
 export type PublicReport = paths["/api/v1/public/reports/{token}"]["get"]["responses"][200]["content"]["application/json"];
 export const createReport = (value: ReportCreate) => request<ReportCreated>("/reports", { method: "POST", body: JSON.stringify(value) });
-export const emailReport = (reportId: number, managementToken: string, publicUrl: string) => request<{ status: string }>(`/reports/${reportId}/email`, { method: "POST", headers: { "X-Report-Management-Token": managementToken }, body: JSON.stringify({ public_url: publicUrl }) });
+export const createPublicReport = (value: PublicReportCreate) => request<ReportCreated>("/public/reports", { method: "POST", body: JSON.stringify(value) });
+export const emailReport = (reportId: number, managementToken: string, publicUrl: string, recipient?: string) => request<{ status: string }>(`/reports/${reportId}/email`, { method: "POST", headers: { "X-Report-Management-Token": managementToken }, body: JSON.stringify({ public_url: publicUrl, recipient: recipient || null }) });
 export const getPublicReport = (token: string) => request<PublicReport>(`/public/reports/${encodeURIComponent(token)}`);
 
 export type WorkloadGroupLine = WorkloadPayload & { id: number; position: number };

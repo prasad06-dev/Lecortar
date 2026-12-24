@@ -165,6 +165,9 @@ def parse_description(description: str) -> IntakeParseResponse:
         missing_fields=missing,
         clarification_questions=[questions[field] for field in missing],
         validation_issues=validation_issues,
+        inferred_fields=(
+            (["name"] if purpose else []) + (["workload_type"] if workload_type else [])
+        ),
         extraction_method="deterministic",
         notice=(
             "Review and correct extracted values. Unrecognized or ambiguous quantities "
@@ -251,6 +254,7 @@ def parse_description_with_llm(
         missing_fields=missing,
         clarification_questions=[questions[field] for field in missing],
         validation_issues=[],
+        inferred_fields=["name"] if extracted.application_purpose else [],
         extraction_method="openrouter",
         notice=(
             "Values were extracted from the supplied description. Review and edit them "
