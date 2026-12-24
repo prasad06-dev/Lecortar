@@ -1,0 +1,4 @@
+# Keep Pydantic-generated OpenAPI output stable in CI.
+fastapi==0.141.1
+pydantic==2.13.4
+pydantic-core==2.46.4
