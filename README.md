@@ -2,7 +2,7 @@
 
 Lecortar is a workload-shaped LLM cost comparison and optimization simulator for engineering leaders and founders who need to review token spend across model providers. It produces deterministic estimates and immutable shareable reports; it is not a production inference gateway and does not report provider billing as actual spend.
 
-**Deployment:** [DEPLOYMENT URL — TO BE ADDED]
+**Deployment:** https://lecortar.vercel.app/
 
 ## Submission media
 
